@@ -414,3 +414,65 @@ fn test_integration_guide_dividend_deadline_reclaim_cancel() {
         "dividend status must be one of active/cancelled/reclaimed"
     );
 }
+
+#[test]
+fn test_rate_limit_docs_match_compiled_defaults() {
+    // Issue #904: docs/app/docs/api/rate-limits/page.mdx documents the default
+    // rate-limit values. Ensure they stay in sync with the compiled-in defaults
+    // in api/src/config_env.rs (RWA_RATE_LIMIT_PER_SECOND / RWA_RATE_LIMIT_BURST).
+    let docs_path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../docs/app/docs/api/rate-limits/page.mdx"
+    );
+    let docs = std::fs::read_to_string(docs_path)
+        .unwrap_or_else(|e| panic!("failed to read rate-limit docs at {}: {}", docs_path, e));
+
+    // Extract the first integer that follows a given label in the docs.
+    fn extract_number_after(docs: &str, label: &str) -> u64 {
+        let idx = docs
+            .find(label)
+            .unwrap_or_else(|| panic!("rate-limit docs missing expected label: {:?}", label));
+        let rest = &docs[idx + label.len()..];
+        let digits: String = rest
+            .chars()
+            .skip_while(|c| !c.is_ascii_digit())
+            .take_while(|c| c.is_ascii_digit())
+            .collect();
+        digits.parse::<u64>().unwrap_or_else(|_| {
+            panic!(
+                "could not parse a number after {:?} in rate-limit docs (found {:?})",
+                label, digits
+            )
+        })
+    }
+
+    // Compiled-in defaults from api/src/config_env.rs.
+    let compiled_per_second: u64 = 5;
+    let compiled_burst: u64 = 20;
+
+    let documented_per_second = extract_number_after(&docs, "sustained rate");
+    assert_eq!(
+        documented_per_second, compiled_per_second,
+        "rate-limit docs sustained rate ({} req/s) does not match compiled-in \
+         RWA_RATE_LIMIT_PER_SECOND default ({})",
+        documented_per_second, compiled_per_second
+    );
+
+    let documented_burst = extract_number_after(&docs, "burst capacity");
+    assert_eq!(
+        documented_burst, compiled_burst,
+        "rate-limit docs burst capacity ({}) does not match compiled-in \
+         RWA_RATE_LIMIT_BURST default ({})",
+        documented_burst, compiled_burst
+    );
+
+    // Refill interval: 1 token every 200ms, i.e. 1000 / per_second ms.
+    let documented_refill_ms = extract_number_after(&docs, "refill interval");
+    let expected_refill_ms = 1000 / compiled_per_second;
+    assert_eq!(
+        documented_refill_ms, expected_refill_ms,
+        "rate-limit docs refill interval ({} ms) does not match the compiled-in \
+         sustained rate ({} req/s => {} ms per token)",
+        documented_refill_ms, compiled_per_second, expected_refill_ms
+    );
+}
