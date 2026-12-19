@@ -11,7 +11,10 @@ this file, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/):
 - Group changes under one of these headings, in this order: `### Added`,
   `### Changed`, `### Deprecated`, `### Removed`, `### Fixed`, `### Security`.
 - Write one bullet per notable change, in the imperative or past tense, and
-  reference the related issue or PR where useful (e.g. `(#743)`).
+  link each bullet to its originating PR number (e.g.
+  `([#743](https://github.com/example/repo/pull/743))`). Starting with the next
+  release, every bullet must include this PR link so integrators can trace a
+  changelog entry back to the exact code change.
 - Only document user-facing or operationally relevant changes; skip internal
   refactors and chores.
 - Use ISO dates (`YYYY-MM-DD`) for released versions and keep the newest
@@ -24,7 +27,8 @@ Example:
 
 ### Added
 
-- Changelog entry guidance for contributors (#743).
+- Changelog entry guidance for contributors
+  ([#743](https://github.com/example/repo/pull/743)).
 
 ### Fixed
 

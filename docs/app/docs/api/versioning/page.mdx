@@ -48,6 +48,13 @@ The error message format is:
 {contract} ABI version {actual} is not in supported range {min}..={max}
 ```
 
+In this template, `{contract}` is the **contract ID** (the same value as the
+`contract=` field in the structured log example above), not the human-readable
+label. The label is carried separately in the `label=` field and is
+informational only; it is not part of the error message. The remaining
+placeholders map directly to the log fields: `{actual}` to `actual`,
+`{min}` to `supported_min`, and `{max}` to `supported_max`.
+
 The `/health` endpoint will reflect `degraded` state once the number of
 consecutive failures reaches the stale-data threshold. The last successfully
 indexed snapshot continues to be served until a compatible version is deployed
