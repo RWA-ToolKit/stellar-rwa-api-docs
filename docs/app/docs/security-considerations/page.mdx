@@ -75,6 +75,19 @@ guarantee of legal ownership.
 - Design for pauses, compliance denials, RPC outages, and administrator key
   rotation. These are expected operational states, not impossible errors.
 
+## Rate limiting and IP spoofing
+
+The API's [rate limits](/docs/api/rate-limits) are keyed by client IP address.
+That key is only as trustworthy as the network path in front of the API: behind
+a misconfigured proxy or CDN, the client-supplied forwarding headers may be
+trusted verbatim, letting a caller spoof its source address and evade limits.
+Even with correct configuration, clients that rotate source IPs (for example
+through distributed proxies or cloud egress pools) can spread requests across
+many keys. Treat rate limiting as a fairness and abuse-dampening control, not
+an authentication or authorization boundary. Operators deploying behind a
+proxy or CDN should configure trusted-proxy headers as described in the
+[deployment docs](/docs/deployment).
+
 ## Dependency vulnerabilities
 
 The API (Rust, `api/Cargo.lock`) and the docs site (npm, `docs/package-lock.json`)
