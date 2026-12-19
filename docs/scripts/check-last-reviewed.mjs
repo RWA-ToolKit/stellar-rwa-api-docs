@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 const DOCS_ROOT = path.dirname(fileURLToPath(import.meta.url));
 const APP_DOCS_DIR = path.join(DOCS_ROOT, "..", "app", "docs");
 const DEFAULT_MAX_AGE_DAYS = 90;
+const DEFAULT_MAX_FUTURE_DAYS = 1;
 const LAST_REVIEWED_RE = /lastReviewed:\s*["'](\d{4}-\d{2}-\d{2})["']/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -27,6 +28,16 @@ function parseMaxAgeDays(argv) {
   const value = Number(flag.split("=")[1]);
   if (!Number.isFinite(value) || value <= 0) {
     throw new Error(`Invalid --max-age-days value: ${flag}`);
+  }
+  return value;
+}
+
+function parseMaxFutureDays(argv) {
+  const flag = argv.find((a) => a.startsWith("--max-future-days="));
+  if (!flag) return DEFAULT_MAX_FUTURE_DAYS;
+  const value = Number(flag.split("=")[1]);
+  if (!Number.isFinite(value) || value < 0) {
+    throw new Error(`Invalid --max-future-days value: ${flag}`);
   }
   return value;
 }
@@ -50,7 +61,9 @@ function findPages(dir) {
 }
 
 async function main() {
-  const maxAgeDays = parseMaxAgeDays(process.argv.slice(2));
+  const argv = process.argv.slice(2);
+  const maxAgeDays = parseMaxAgeDays(argv);
+  const maxFutureDays = parseMaxFutureDays(argv);
   const now = new Date();
   const pages = findPages(APP_DOCS_DIR);
 
@@ -78,7 +91,11 @@ async function main() {
     }
 
     const age = daysSince(dateStr, now);
-    if (age > maxAgeDays) {
+    if (age < -maxFutureDays) {
+      problems.push(
+        `${rel}: lastReviewed ${dateStr} is ${-age} days in the future (max ${maxFutureDays})`,
+      );
+    } else if (age > maxAgeDays) {
       problems.push(
         `${rel}: lastReviewed ${dateStr} is ${age} days old (max ${maxAgeDays})`,
       );
@@ -86,16 +103,19 @@ async function main() {
   }
 
   if (problems.length > 0) {
-    console.error(`Stale or missing lastReviewed metadata (${problems.length}):\n`);
+    console.error(`Stale, future-dated, or missing lastReviewed metadata (${problems.length}):\n`);
     for (const problem of problems) console.error(`  - ${problem}`);
     console.error(
       "\nReview the page's content against the current contracts/API, then " +
-        "bump its metadata.lastReviewed date.",
+        "set its metadata.lastReviewed date to the date of the review.",
     );
     process.exit(1);
   }
 
-  console.log(`All ${pages.length} doc pages have a lastReviewed date within ${maxAgeDays} days.`);
+  console.log(
+    `All ${pages.length} doc pages have a lastReviewed date within ${maxAgeDays} days ` +
+      `and not more than ${maxFutureDays} day(s) in the future.`,
+  );
 }
 
 main().catch((err) => {

@@ -160,6 +160,25 @@ when a given ledger sequence number occurred.
 **Rule of thumb:** Stellar produces ~1 ledger per 5 seconds, so a ledger 1 million in the
 future is roughly 58 days away.
 
+### Ledger close time vs. wall-clock skew
+
+A ledger's `closed_at` timestamp is set by the validator quorum that closes it, not by your
+server's clock. Under normal network conditions the difference between a ledger's close time
+and wall-clock "now" is typically only **a few seconds** (roughly one ledger interval), but it
+can grow during network congestion, validator outages, or clock drift on your own host.
+
+This matters for time-sensitive compliance checks such as KYC/allowlist expiry: if you compare
+`expires_at` (converted to a timestamp via `closed_at`) against your local wall-clock time, a
+few seconds of skew can make an approval look valid slightly after it has expired on-chain, or
+expired slightly before it actually is. To be safe:
+
+- **Add a safety margin** (e.g. a few ledger intervals, ~30 seconds) when evaluating expiry
+  against wall-clock time, and treat the approval as expired once you are within that margin.
+- **Prefer the on-chain `is_allowed` gate** (or the API's `allowed` flag) as the authority for
+  transfers rather than recomputing expiry from timestamps.
+- **Don't rely on sub-ledger precision.** Ledger close times are approximate and can be skewed
+  by several seconds, so avoid scheduling compliance actions at the exact expiry boundary.
+
 ## Handling expires_at in your integration
 
 When building an integration against the API:
