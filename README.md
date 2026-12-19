@@ -71,7 +71,15 @@ snapshot, and holds no keys — it never signs or submits transactions.
 | `GET /assets/:id/holders` | Holder list with balances |
 | `GET /assets/:id/compliance` | Allowlist summary (counts, no PII) |
 | `GET /assets/:id/dividends` | Distribution history |
+| `GET /assets/:id/distributions/:did` | Single distribution detail |
+| `GET /holders/:address` | Holder positions across all assets |
+| `GET /compliance/:address` | Compliance status for an address |
+| `GET /v1/events` | Indexed on-chain event feed |
 | `GET /health` | Liveness probe |
+
+> This table is a non-exhaustive summary. See the OpenAPI reference at
+> [`docs/public/openapi.json`](docs/public/openapi.json) for the full path list
+> and request/response schemas.
 
 ### Run it
 
