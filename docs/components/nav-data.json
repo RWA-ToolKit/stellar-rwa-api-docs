@@ -51,7 +51,7 @@
       { "title": "Holder Position", "href": "/docs/api/holder-position" },
       { "title": "Compliance", "href": "/docs/api/compliance" },
       { "title": "Dividends", "href": "/docs/api/dividends" },
-      { "title": "Events", "href": "/docs/api/events" },
+      { "title": "Events", "href": "/docs/api/events", "badge": "streaming" },
       { "title": "Field Selection", "href": "/docs/api/field-selection" },
       { "title": "Rate Limits & Caching", "href": "/docs/api/rate-limits" },
       { "title": "Request IDs", "href": "/docs/api/request-ids" },
