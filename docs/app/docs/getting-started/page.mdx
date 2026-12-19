@@ -17,6 +17,15 @@ It has three parts, each in its own repository:
 - **API** — a Rust/Axum service that indexes all tokenized-asset activity and serves it over REST.
 - **Web app** — a Next.js front-end for issuers and investors.
 
+## Requirements
+
+Before you clone and run anything, make sure your toolchain meets these minimums:
+
+- **Rust** — stable toolchain matching the `rust-toolchain` file used in CI
+  (the API and contracts are pinned to Rust edition 2021).
+- **Node.js** — version 20 or later (used by the web app and this docs site;
+  CI runs on Node 20).
+
 ## What "tokenizing a real-world asset" means
 
 A real-world asset — say a $5,000,000 Manhattan loft — is represented on-chain as
@@ -60,8 +69,8 @@ indexer's 10-second polling depends on, see
 ## Prerequisites
 
 - [Freighter](https://freighter.app) browser extension (for the web app)
-- Node.js 18+ (web app and docs)
-- Rust 1.75+ (API and contracts)
+- Node.js 20+ (web app and docs) — see [Requirements](#requirements)
+- Rust stable, matching the CI `rust-toolchain` (API and contracts) — see [Requirements](#requirements)
 - The [Stellar CLI](https://developers.stellar.org/docs/tools/cli) (to deploy contracts)
 
 ## Quickstart
