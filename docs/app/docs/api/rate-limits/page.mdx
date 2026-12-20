@@ -67,14 +67,14 @@ behavior exercised in `rate_limit_boundary_tests.rs`: with a burst of `N`, reque
 
 ```bash
 # Burst of 2 for illustration; the default burst is 20.
-curl -i "$API_BASE_URL/assets"   # request 1
+curl -i "$API_BASE_URL/v1/assets"   # request 1
 # HTTP/1.1 200 OK
 # (no X-RateLimit-* headers)
 
-curl -i "$API_BASE_URL/assets"   # request 2
+curl -i "$API_BASE_URL/v1/assets"   # request 2
 # HTTP/1.1 200 OK
 
-curl -i "$API_BASE_URL/assets"   # request 3 — burst spent
+curl -i "$API_BASE_URL/v1/assets"   # request 3 — burst spent
 # HTTP/1.1 429 Too Many Requests
 # Content-Type: application/json
 # Retry-After: 1
@@ -107,13 +107,13 @@ non-data routes do not return these cache headers.
 ```bash
 # First request — capture the ETag
 # API_BASE_URL includes /v1, for example http://localhost:8080/v1
-curl -i "$API_BASE_URL/assets/1"
+curl -i "$API_BASE_URL/v1/assets/1"
 # HTTP/1.1 200 OK
 # ETag: "ledger-3514152"
 # Cache-Control: public, max-age=10
 
 # Second request — send the ETag back
-curl -i -H 'If-None-Match: "ledger-3514152"' "$API_BASE_URL/assets/1"
+curl -i -H 'If-None-Match: "ledger-3514152"' "$API_BASE_URL/v1/assets/1"
 # HTTP/1.1 304 Not Modified   (empty body)
 # ETag: "ledger-3514152"
 ```

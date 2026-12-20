@@ -35,7 +35,7 @@ creation ledger (newest first).
 **Example**
 
 ```bash
-curl http://localhost:8080/assets/1/dividends
+curl http://localhost:8080/v1/assets/1/dividends
 ```
 
 ```json
@@ -74,7 +74,7 @@ interface Distribution {
 }
 
 async function fetchDividends(assetId: number): Promise<Distribution[]> {
-  const res = await fetch(`${API_BASE_URL}/assets/${assetId}/dividends`);
+  const res = await fetch(`${API_BASE_URL}/v1/assets/${assetId}/dividends`);
   if (!res.ok) {
     throw new Error(`Dividends request failed: ${res.status} ${res.statusText}`);
   }
