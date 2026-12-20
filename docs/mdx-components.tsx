@@ -7,6 +7,7 @@ import { ApiEndpoint } from "@/components/ApiEndpoint";
 import { ErrorCodeTable } from "@/components/ErrorCodeTable";
 import { createHeading } from "@/components/HeadingAnchor";
 import { LastReviewed } from "@/components/DocHeader";
+import { DownloadLink } from "@/components/DownloadLink";
 
 const h2 = createHeading(2);
 const h3 = createHeading(3);
@@ -68,6 +69,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     ApiEndpoint,
     ErrorCodeTable,
     LastReviewed,
+    DownloadLink,
     ...components,
   };
 }
