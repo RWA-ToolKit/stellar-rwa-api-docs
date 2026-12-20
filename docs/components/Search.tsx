@@ -1,12 +1,51 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useId, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { search, type SearchResult } from "@/lib/search";
+import { highlightSegments } from "@/lib/highlight";
+import searchIndex from "@/lib/search-index.json";
 
-/** Client-side documentation search with keyboard shortcuts. */
+/** Build-time one-line previews, keyed by result href (#918). */
+const SNIPPETS: Map<string, string> = new Map(
+  (searchIndex as { href: string; snippet?: string }[])
+    .filter((doc) => doc.snippet)
+    .map((doc) => [doc.href, doc.snippet as string]),
+);
+
+/** The preview line for a result: the query-aware excerpt, else the indexed snippet. */
+export function previewFor(result: SearchResult): string {
+  return result.excerpt || SNIPPETS.get(result.href) || "";
+}
+
+/** Snippet text with the query's terms wrapped in <mark>. */
+function Highlighted({ text, query }: { text: string; query: string }) {
+  const segments = useMemo(() => highlightSegments(text, query), [text, query]);
+  return (
+    <>
+      {segments.map((segment, i) =>
+        segment.match ? (
+          <mark key={i} className="rounded-sm bg-brand-400/20 px-0.5 text-brand-200">
+            {segment.text}
+          </mark>
+        ) : (
+          <span key={i}>{segment.text}</span>
+        ),
+      )}
+    </>
+  );
+}
+
+/**
+ * Client-side full-text documentation search with keyboard shortcuts. Each
+ * result shows its page, section and a one-line matched snippet.
+ */
 export function Search() {
+  // The sidebar renders twice (desktop + mobile drawer): keep ids unique.
+  const idPrefix = useId();
+  const listId = `${idPrefix}-search-results`;
+  const optionId = (index: number) => `${idPrefix}-search-result-${index}`;
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isOpen, setIsOpen] = useState(false);
@@ -82,16 +121,16 @@ export function Search() {
           role="combobox"
           aria-label="Search documentation"
           aria-expanded={isOpen}
-          aria-controls="search-results-list"
-          aria-activedescendant={activeIndex >= 0 ? `search-result-${activeIndex}` : undefined}
+          aria-controls={listId}
+          aria-activedescendant={activeIndex >= 0 ? optionId(activeIndex) : undefined}
           aria-autocomplete="list"
           className="w-full rounded-lg border border-base-300/40 bg-base-900/60 px-3 py-2 text-sm text-base-100 placeholder-base-300 transition-colors focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-400/80"
         />
         {isOpen && results.length > 0 && (
           <div className="absolute top-full z-50 mt-2 w-full overflow-hidden rounded-lg border border-base-300/20 bg-base-900 shadow-lg">
-            <ul id="search-results-list" role="listbox" aria-label="Search suggestions" className="max-h-96 overflow-y-auto py-1">
+            <ul id={listId} role="listbox" aria-label="Search suggestions" className="max-h-96 overflow-y-auto py-1">
               {results.map((result, index) => (
-                <li key={`${result.href}-${index}`} id={`search-result-${index}`} role="option" aria-selected={index === activeIndex}>
+                <li key={`${result.href}-${index}`} id={optionId(index)} role="option" aria-selected={index === activeIndex}>
                   <Link
                     href={result.href}
                     onClick={() => {
@@ -105,9 +144,9 @@ export function Search() {
                   >
                     <div className="font-medium text-base-100">{result.title}</div>
                     <div className="text-xs text-base-300">{result.section}</div>
-                    {result.excerpt && (
-                      <div className="mt-1 line-clamp-2 text-xs text-base-200">
-                        {result.excerpt}
+                    {previewFor(result) && (
+                      <div data-testid="search-snippet" className="mt-1 line-clamp-2 text-xs text-base-200">
+                        <Highlighted text={previewFor(result)} query={query} />
                       </div>
                     )}
                   </Link>

@@ -6,6 +6,30 @@ html {
   color-scheme: dark;
 }
 
+/* Code sample palette (#916). Code blocks read these tokens instead of fixed
+   colors, so they follow the same `dark` class on <html> that drives the rest
+   of the site (Tailwind `darkMode: "class"`). The site currently always sets
+   `dark`; the light values take over as soon as a theme toggle removes it. */
+:root {
+  --code-bg: #f6f8fa;
+  --code-fg: #1f2328;
+  --code-border: rgba(31, 35, 40, 0.15);
+  --code-header-border: rgba(31, 35, 40, 0.1);
+  --code-muted: #57606a;
+}
+.dark {
+  --code-bg: #0a0c11;
+  --code-fg: #e5e7eb;
+  --code-border: rgba(255, 255, 255, 0.1);
+  --code-header-border: rgba(255, 255, 255, 0.05);
+  --code-muted: #a5abba;
+}
+.code-surface {
+  background-color: var(--code-bg);
+  border-color: var(--code-border);
+  color: var(--code-fg);
+}
+
 body {
   @apply bg-base-950 text-base-200 antialiased;
   min-height: 100vh;
@@ -92,11 +116,15 @@ body {
 
 /* Fenced code blocks — scroll within their own container, never widen the page */
 .prose pre {
-  @apply overflow-x-auto rounded-xl border border-white/10 bg-[#0a0c11] p-4 text-sm leading-relaxed;
+  @apply overflow-x-auto rounded-xl border p-4 text-sm leading-relaxed;
+  background-color: var(--code-bg);
+  border-color: var(--code-border);
+  color: var(--code-fg);
   max-width: 100%;
 }
 .prose pre code {
-  @apply font-mono text-base-100;
+  @apply font-mono;
+  color: inherit;
   background: none;
   border: 0;
   padding: 0;
