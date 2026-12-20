@@ -73,10 +73,18 @@ interface Distribution {
   created_at_ledger: number;
 }
 
+interface ApiError {
+  error: string; // stable code: branch on this
+  message: string; // human-readable: do not parse
+  request_id: string; // matches the X-Request-Id header
+}
+
 async function fetchDividends(assetId: number): Promise<Distribution[]> {
   const res = await fetch(`${API_BASE_URL}/assets/${assetId}/dividends`);
   if (!res.ok) {
-    throw new Error(`Dividends request failed: ${res.status} ${res.statusText}`);
+    const err = (await res.json().catch(() => null)) as ApiError | null;
+    if (err?.error === "not_found") throw new Error(`No asset with id ${assetId}`);
+    throw new Error(`${err?.error ?? res.status}: ${err?.message ?? res.statusText}`);
   }
   return res.json();
 }

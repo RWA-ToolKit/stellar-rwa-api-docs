@@ -101,6 +101,28 @@ Returns a single asset object with the schema above.
 Returned with status `404` when no asset has the given id. A non-numeric id
 (`/assets/abc`) is rejected with `400` by the router.
 
+**TypeScript example**
+
+```ts
+const API_BASE_URL = process.env.API_BASE_URL ?? "http://localhost:8080";
+
+interface ApiError {
+  error: string; // stable code: branch on this
+  message: string; // human-readable: do not parse
+  request_id: string; // matches the X-Request-Id header
+}
+
+async function fetchAsset(id: number): Promise<unknown> {
+  const res = await fetch(`${API_BASE_URL}/assets/${id}`);
+  if (!res.ok) {
+    const err = (await res.json().catch(() => null)) as ApiError | null;
+    if (err?.error === "not_found") throw new Error(`No asset with id ${id}`);
+    throw new Error(`${err?.error ?? res.status}: ${err?.message ?? res.statusText}`);
+  }
+  return res.json();
+}
+```
+
 <CalloutBox variant="tip">
 `total_supply` and `valuation_cents` are strings. In JavaScript, parse them with
 `BigInt(asset.total_supply)` and compute a display value as

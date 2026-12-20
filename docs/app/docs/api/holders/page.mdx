@@ -49,6 +49,28 @@ Returns `404` with `{ "error": "not_found", … }` when the asset id is unknown.
 asset with holders but none currently holding a positive balance returns an empty
 array `[]`.
 
+**TypeScript example**
+
+```ts
+const API_BASE_URL = process.env.API_BASE_URL ?? "http://localhost:8080";
+
+interface ApiError {
+  error: string; // stable code: branch on this
+  message: string; // human-readable: do not parse
+  request_id: string; // matches the X-Request-Id header
+}
+
+async function fetchHolders(assetId: number): Promise<unknown[]> {
+  const res = await fetch(`${API_BASE_URL}/assets/${assetId}/holders`);
+  if (!res.ok) {
+    const err = (await res.json().catch(() => null)) as ApiError | null;
+    if (err?.error === "not_found") throw new Error(`No asset with id ${assetId}`);
+    throw new Error(`${err?.error ?? res.status}: ${err?.message ?? res.statusText}`);
+  }
+  return res.json();
+}
+```
+
 <CalloutBox variant="note">
 Holders are sorted by balance, largest first. `share_percent` is computed from
 `balance / total_supply` at index time, so it reflects the most recent 10-second
