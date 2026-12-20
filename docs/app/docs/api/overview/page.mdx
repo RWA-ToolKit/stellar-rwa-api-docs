@@ -11,6 +11,21 @@ tokio) and holds no keys — it never signs or submits transactions.
 
 Base URL (local): `http://localhost:8080`
 
+## Versioning
+
+The API uses a path prefix to separate data from operational routes:
+
+- **Data routes are versioned.** Every snapshot-backed resource lives under
+  `/v1`, e.g. `/v1/stats`, `/v1/assets`, `/v1/assets/:id/holders`. Future
+  breaking changes would ship as `/v2` without disturbing existing clients.
+- **Operational routes are unversioned.** `/`, `/version`, `/health`,
+  `/health/live`, `/health/ready`, `/metrics` and `/poll-history` sit at the
+  root, because they describe the service itself rather than its data.
+
+The endpoint list below shows paths relative to the `/v1` prefix (`/stats` means
+`GET /v1/stats`). The `/health` and `/metrics` entries are the exception: they
+are called without a prefix.
+
 ## How indexing works
 
 A background task polls **Soroban RPC** every 10 seconds. On each tick it reads the
