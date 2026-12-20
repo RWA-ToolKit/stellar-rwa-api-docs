@@ -45,7 +45,7 @@ RWA tokens frequently use **non-standard decimals** (e.g. `0`, `6`, or `7`
 rather than the typical `2` or `18`), so never assume a fixed scale. Always read
 `decimals` from `get_metadata` (or the API) and convert explicitly:
 
-```
+```text
 human_value = raw_amount / 10^decimals
 raw_amount  = human_value * 10^decimals
 ```

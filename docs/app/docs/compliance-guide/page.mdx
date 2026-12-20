@@ -60,7 +60,7 @@ contract does not trust any off-chain system; on every `transfer` it makes
 
 Sequence for `transfer` (left to right: caller, asset token, compliance contract):
 
-```
+```text
  Sender          Asset token                  Compliance contract
    │                  │                                │
    │── transfer ─────▶│                                │
@@ -76,7 +76,7 @@ Sequence for `transfer` (left to right: caller, asset token, compliance contract
 
 Sequence for `mint` (the same gate, applied to the recipient only):
 
-```
+```text
  Admin           Asset token                  Compliance contract
    │                  │                                │
    │── mint(to) ─────▶│                                │

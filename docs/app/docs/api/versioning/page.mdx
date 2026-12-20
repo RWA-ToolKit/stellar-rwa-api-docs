@@ -33,7 +33,7 @@ for the deployed contract IDs and their exact version constants.
 When the indexer encounters a version outside its supported range it logs a
 structured error at the `WARN` level and returns early from the refresh cycle:
 
-```
+```text
 WARN rwa_api::indexer: ABI version check failed
   contract="CAR4XY3CEBQWFOL27JEWFW34KXSIZA7RFKDQMEIV7ZU723RWY37I2SYX"
   label="dividend"
@@ -44,7 +44,7 @@ WARN rwa_api::indexer: ABI version check failed
 
 The error message format is:
 
-```
+```text
 {contract} ABI version {actual} is not in supported range {min}..={max}
 ```
 
