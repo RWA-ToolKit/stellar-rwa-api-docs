@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Sidebar } from "@/components/Sidebar";
 import { PrevNext } from "@/components/PrevNext";
 import { VersionBanner } from "@/components/VersionBanner";
+import { LastUpdated } from "@/components/LastUpdated";
 
 /**
  * Per-page Open Graph metadata for documentation pages.
@@ -46,6 +47,9 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
           <VersionBanner />
         </div>
         <article className="prose mx-auto w-full max-w-3xl overflow-x-hidden">{children}</article>
+        <div className="mx-auto w-full max-w-3xl">
+          <LastUpdated />
+        </div>
         <div className="mx-auto w-full max-w-3xl">
           <PrevNext />
         </div>
