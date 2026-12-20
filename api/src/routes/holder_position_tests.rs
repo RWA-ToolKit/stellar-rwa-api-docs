@@ -130,7 +130,7 @@ async fn empty_result_is_well_formed() {
 
 fn router_with(snapshot: Snapshot) -> Router {
     Router::new()
-        .route("/holders/:address/position", route_get(get))
+        .route("/holders/{address}/position", route_get(get))
         .layer(middleware::from_fn(field_select))
         .with_state(state_with(snapshot))
 }
