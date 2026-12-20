@@ -4,10 +4,12 @@ on:
   push:
     paths:
       - "docs/public/openapi-v1.yaml"
+      - "packages/api-types/**"
       - ".github/workflows/openapi.yml"
   pull_request:
     paths:
       - "docs/public/openapi-v1.yaml"
+      - "packages/api-types/**"
       - ".github/workflows/openapi.yml"
 
 jobs:
@@ -19,3 +21,20 @@ jobs:
         with:
           node-version: 20
       - run: npx --yes @apidevtools/swagger-cli@4.0.4 validate docs/public/openapi-v1.yaml
+
+  # #925: packages/api-types/index.d.ts must match the spec it is generated from.
+  api-types:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Generated types are up to date
+        working-directory: packages/api-types
+        run: |
+          npx --yes openapi-typescript@7.13.0 ../../docs/public/openapi-v1.yaml -o index.d.ts
+          git diff --exit-code -- index.d.ts || {
+            echo "::error::packages/api-types/index.d.ts is stale. Run 'npm run generate' in packages/api-types and commit it."
+            exit 1
+          }

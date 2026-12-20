@@ -1,5 +1,7 @@
 # Stellar RWA — API + Docs
 
+[![Testnet integration](https://github.com/RWA-ToolKit/stellar-rwa-api-docs/actions/workflows/api.yml/badge.svg?event=schedule)](https://github.com/RWA-ToolKit/stellar-rwa-api-docs/actions/workflows/api.yml?query=event%3Aschedule)
+
 A combined repository with two projects for the **Stellar RWA Toolkit**:
 
 - **`api/`** — a Rust/Axum REST API that indexes all tokenized real-world asset
@@ -85,6 +87,15 @@ cargo run                 # listens on 0.0.0.0:8080
 curl http://localhost:8080/stats
 curl http://localhost:8080/assets
 ```
+
+### Testnet health
+
+The badge at the top of this README is the daily `testnet-integration` job in
+[`.github/workflows/api.yml`](.github/workflows/api.yml), which runs the API's
+integration tests against the live Soroban testnet RPC. Red means the most
+recent scheduled run failed: check [its runs](https://github.com/RWA-ToolKit/stellar-rwa-api-docs/actions/workflows/api.yml?query=event%3Aschedule) and the job summary,
+which says whether the failure is a one-off blip or persistent drift, before
+debugging your own integration.
 
 ### Tech stack
 
