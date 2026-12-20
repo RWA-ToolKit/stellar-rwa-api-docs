@@ -13,7 +13,8 @@
     "generate:types": "openapi-typescript public/openapi-v1.yaml -o types/api.d.ts",
     "check:types": "openapi-typescript public/openapi-v1.yaml --check",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "build:collections": "node scripts/build-api-collections.mjs"
   },
   "dependencies": {
     "@mdx-js/react": "^3.1.0",
@@ -27,6 +28,7 @@
     "@testing-library/react": "^16.0.1",
     "@vitejs/plugin-react": "^4.3.4",
     "axe-core": "^4.10.0",
+    "js-yaml": "^4.1.0",
     "jsdom": "^25.0.1",
     "@types/node": "^20",
     "@types/react": "^19",

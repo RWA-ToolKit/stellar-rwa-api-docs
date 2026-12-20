@@ -96,6 +96,14 @@ An unknown field name returns `400` with a body of the form:
 See [API · Field Selection](/docs/api/field-selection) for the full list of
 selectable fields and projection rules.
 
+## Performance
+
+Responses are served from the in-memory snapshot the indexer refreshes every 10 seconds (`RWA_POLL_INTERVAL_SECS`), so a request never waits on Soroban RPC. Expect sub-millisecond handler time; network latency to the service dominates.
+
+Filtering and sorting run over the in-memory asset list on each request. Use `limit` (max 100) and `?fields=` to keep payloads small.
+
+**Cold start:** until the first poll finishes, the snapshot is empty. `GET /health/ready` returns 503 with `"reason": "no-snapshot-yet"` during that window, so gate traffic on it.
+
 ## What to read next
 
 - [API · Assets](/docs/api/assets) — full response schema and per-asset endpoints.
