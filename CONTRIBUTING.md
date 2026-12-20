@@ -124,6 +124,16 @@ cargo fmt             # Auto-format code (apply changes)
 Our CI runs these checks on every push (see `.github/workflows/`), so understanding
 these commands helps you see what the automated checks look for.
 
+**Formatting settings.** `api/rustfmt.toml` configures the rules `cargo fmt` enforces:
+
+- `edition = "2021"` — rustfmt parses and formats the code as Rust 2021.
+- `max_width = 100` — lines are wrapped at 100 columns. This matches rustfmt's
+  default, but it is set explicitly so it does not depend on the rustfmt version.
+
+No import-grouping or other custom rules are configured. If your editor's rustfmt
+output differs from `cargo fmt --check` in CI, check that it reads this file (run
+`cargo fmt` from inside `api/`) and that your rustfmt is up to date.
+
 ## Submitting a PR
 
 1. Fork and branch from `main`.
