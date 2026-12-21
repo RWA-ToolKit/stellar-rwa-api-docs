@@ -136,7 +136,7 @@ project like this:
 | Install Command | `npm install` | Set in `docs/vercel.json` |
 | Build Command | `next build` | Set in `docs/vercel.json` (same as `npm run build`) |
 | Output Directory | leave default (`.next`) | Handled by the Next.js preset; not overridden |
-| Node.js Version | 20.x | Matches CI (`.github/workflows/docs.yml`); the repo has no `.nvmrc` or `engines` field, so set it in Project Settings |
+| Node.js Version | 20.x | Matches CI (`.github/workflows/docs.yml`) and the `docs/.nvmrc` / `engines` field in `docs/package.json`; still set it in Project Settings |
 
 `docs/vercel.json` is only read when the Root Directory is `docs`, so the
 install/build overrides above do not apply to a root-level project.
