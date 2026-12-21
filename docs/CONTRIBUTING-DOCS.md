@@ -55,6 +55,26 @@ be merged if this command fails.
 2. Add an entry to the matching section in `docs/components/nav.ts`. Order in that array is the sidebar order, and it also drives previous/next links and search metadata. Place the page where a reader would expect to find it in the section.
 3. Run `npm run check:mdx-samples` and `npm run build`.
 
+## Indexing policy
+
+`docs/app/robots.ts` and `docs/app/sitemap.ts` currently allow every real
+page except one explicit exclusion:
+
+- `/docs/changelog` is disallowed in `robots.ts` and filtered out of
+  `sitemap.ts`. It's frequently updated and low-value as a search landing
+  page compared to the specific doc pages it links to.
+
+There is no draft/preview page mechanism in this codebase today. If one is
+ever added, it must ship together with indexing exclusions, not after:
+
+- Give a draft page a `draft: true` field in its page frontmatter (next to
+  `title`/`description` in the existing `page.mdx` metadata export).
+- Add its `href` to `EXCLUDED_FROM_SITEMAP` in `docs/app/sitemap.ts` and to
+  the `disallow` list in `docs/app/robots.ts`.
+- Do not add a draft page to `docs/components/nav-data.json` (which feeds
+  `FLAT_NAV`) until it's ready to publish and both exclusions above are
+  removed.
+
 ## Changelog entries
 
 The changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
