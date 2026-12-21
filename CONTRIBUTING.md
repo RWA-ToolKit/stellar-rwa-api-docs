@@ -20,6 +20,20 @@ This repository contains two projects:
 Everything else — fixing typos, clarifying a guide, improving a code example,
 adding a new documentation page — is fair game in `docs/`.
 
+## Repository layout
+
+A quick map of where things live, for contributors new to this repo:
+
+| Path | What's there |
+|---|---|
+| `api/src/routes/` | Rust/Axum route handlers (maintainer-only, see scope above) |
+| `docs/app/docs/` | The actual MDX documentation pages, one folder per section (e.g. `getting-started/`, `api/`, `contracts/`) |
+| `docs/components/` | Shared React components used across pages (`ApiEndpoint`, `CalloutBox`, `Sidebar`, `VersionBanner`, etc.) and `nav.ts`/`nav-data.json` for the sidebar structure |
+| `docs/lib/` | Non-component TypeScript helpers (versioning, search index, etc.) |
+| `docs/__tests__/` | Vitest component and lib tests (see "Testing components" in [`CONTRIBUTING-DOCS.md`](./CONTRIBUTING-DOCS.md)) |
+| `docs/scripts/` | Build-time and CI scripts (MDX sample checking, heading hierarchy, link checking, API version fetching, search index generation) |
+| `scripts/` (repo root) | Cross-project scripts, e.g. `verify-doc-examples.mjs` |
+
 ## What makes a good docs contribution
 
 - **Accuracy first.** Code examples must be real and correct against the deployed

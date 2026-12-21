@@ -76,6 +76,71 @@ criterion mentions, that's worth a question before merge.
 This does not replace the checklist in `CONTRIBUTING.md` — it is about how
 you *describe* the change you already made following that checklist.
 
+## Testing components
+
+New component tests go in `docs/__tests__/components/*.test.tsx` (lib tests
+live alongside at `docs/__tests__/*.test.ts` or `docs/__tests__/lib/`). Run
+them with:
+
+```bash
+cd docs
+npm run test            # vitest run
+npm run test:coverage   # vitest run --coverage
+```
+
+The real test environment is **Vitest**, configured in `vitest.config.ts`
+(`environment: "jsdom"`, globals enabled, coverage via `v8`). Global setup
+is `vitest.setup.ts`, which only adds the `@testing-library/jest-dom`
+matchers (`toBeInTheDocument()`, etc.) — it does not mock anything else, so
+each test file mocks its own Next.js dependencies as needed. The established
+pattern, e.g. in `docs/__tests__/components/Sidebar.test.tsx`, is:
+
+```ts
+const { usePathnameMock } = vi.hoisted(() => ({ usePathnameMock: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  usePathname: usePathnameMock,
+  useRouter: () => ({ push: vi.fn() }),
+}));
+```
+
+Follow an existing test in `docs/__tests__/components/` for the rest of the
+convention (render via `@testing-library/react`, query by role/label, not by
+test id).
+
+**Note:** `docs/jest.config.js` and `docs/jest.setup.js` also exist in this
+directory but are not wired into any `npm run` script — `package.json`'s
+`test` script runs Vitest directly, not Jest. These appear to be leftover
+from an earlier test-runner migration; don't follow them as the current
+convention. Flagged here for visibility, not removed, since whether they're
+safe to delete outright is a separate decision outside this doc fix.
+
+## The API-version banner and offline builds
+
+`docs/components/VersionBanner.tsx` shows a callout when the deployed API has
+moved past the version these docs describe. The deployed version comes from
+`NEXT_PUBLIC_CONTRACT_VERSION`, an env var you set yourself before building —
+`npm run build`/`npm run dev` never fetch it automatically, and neither script
+appears in a `prebuild`/`predev` hook.
+
+To populate it, run `docs/scripts/fetch-api-version.mjs` against a live API
+first, per its own header comment:
+
+```bash
+cd docs
+NEXT_PUBLIC_CONTRACT_VERSION=$(API_BASE_URL=https://your-api-host node scripts/fetch-api-version.mjs) npm run build
+```
+
+**This already fails gracefully if the API is unreachable** — no code change
+needed here, just documenting the existing behavior so it doesn't get
+"fixed" into something that blocks a docs-only contributor. On any network
+error, timeout (5s), bad JSON, or missing/non-string `release` field, the
+script prints an empty string and exits `0`. Because `NEXT_PUBLIC_CONTRACT_VERSION`
+is then unset, `docs/lib/version.ts`'s `CONTRACT_VERSION` falls back to
+`DOCS_VERSION`, `isVersionStale()` compares a version against itself and
+returns `false`, and `VersionBanner` renders nothing. In short: if you don't
+have API access, just skip this step and run `npm run build`/`npm run dev`
+directly — the banner is simply absent, the build is never blocked.
+
 ## Renaming or removing a page
 
 If your PR moves or deletes a published doc page, add an entry to
