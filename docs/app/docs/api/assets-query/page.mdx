@@ -43,6 +43,29 @@ ignored.
 curl "$API_BASE_URL/v1/assets?asset_type=real_estate&sort=valuation&order=asc"
 ```
 
+## Pagination and snapshot refreshes
+
+Pagination is offset-based. There are no cursor tokens, so nothing expires and
+no pagination state is kept on the server between requests.
+
+- Each request is answered from the snapshot that is current when the request
+  arrives. A single response is internally consistent: it never mixes two
+  snapshots.
+- The indexer swaps in a new snapshot roughly every 10 seconds, and consecutive
+  requests can be served from different snapshots. The API does not pin a
+  client to one snapshot across requests.
+- A refresh between page requests can shift results. An asset added, removed or
+  re-valued between two page fetches can make a later page skip an asset you have
+  not seen or repeat one you already have. Ordering is also not guaranteed to be
+  stable across refreshes, including when `sort=valuation` ties.
+
+Each snapshot-backed response carries an `ETag` derived from the indexed ledger
+(for example `"ledger-1234567"`). Two responses with the same `ETag` came from
+the same snapshot. To take a consistent listing across several pages, fetch the
+pages, compare the `ETag` of each response, and restart from `offset=0` if the
+`ETag` changes partway through. See [Rate Limits & Caching](/docs/api/rate-limits)
+for conditional requests.
+
 ## Errors
 
 Invalid or unknown parameters return `400` with the shared error body. The body
