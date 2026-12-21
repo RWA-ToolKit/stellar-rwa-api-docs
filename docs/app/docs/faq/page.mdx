@@ -96,6 +96,8 @@ and [Rate Limits & Caching](/docs/api/rate-limits).
 
 The API polls Soroban RPC roughly every 10 seconds, so data lags the ledger by
 about that much, and it keeps serving the last snapshot if RPC is unreachable.
+If `/health` is returning `503`, see
+[Troubleshooting: stale snapshot](/docs/troubleshooting#503-from-health-stale-snapshot).
 For real-time state, read the contracts directly. See
 [Data freshness and caching](/docs/api/overview#data-freshness-and-caching) and
 [Reading contracts directly](/docs/integration#reading-contracts-directly).
