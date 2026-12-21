@@ -18,4 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      # Pinned to an exact version (not a floating "@4") so validation
+      # behavior cannot change silently between CI runs; review the
+      # changelog before intentionally bumping it (#992).
       - run: npx --yes @apidevtools/swagger-cli@4.0.4 validate docs/public/openapi-v1.yaml
