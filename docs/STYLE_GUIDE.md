@@ -8,7 +8,13 @@ This guide describes how we write and structure documentation across the repo.
 - Prefer concrete, runnable examples over abstract descriptions.
 - Keep terminology consistent with the API reference (e.g. `jurisdiction`, `contract`, `status`).
 - Use fenced code blocks with an explicit language tag.
-- Use sentence case for headings: capitalize only the first word plus proper nouns and acronyms (e.g. `## Rate limits`, `## HTTP caching with ETags`, `## Request IDs`). Do not use Title Case.
+
+## Headings
+
+- Use sentence case for all headings (H2 and H3): capitalize only the first word plus proper nouns and acronyms. Examples: `## Rate limits`, `## HTTP caching with ETags`, `## Request IDs`, `## Connecting Freighter`.
+- Do not use Title Case (`## Rate Limits` is wrong).
+- Page titles (the H1 and the `title` frontmatter) are the one place where the existing title-case names are kept, e.g. "Rate Limits & Caching".
+- PR reviewers check this under "Style guide compliance" in `.github/PULL_REQUEST_TEMPLATE.md`.
 
 ## Worked examples
 
