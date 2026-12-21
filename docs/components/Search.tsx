@@ -74,7 +74,7 @@ export function Search() {
         <input
           ref={inputRef}
           type="text"
-          placeholder="Search docs... (⌘K)"
+          placeholder="Search docs..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => query && setIsOpen(true)}
@@ -85,8 +85,16 @@ export function Search() {
           aria-controls="search-results-list"
           aria-activedescendant={activeIndex >= 0 ? `search-result-${activeIndex}` : undefined}
           aria-autocomplete="list"
-          className="w-full rounded-lg border border-base-300/40 bg-base-900/60 px-3 py-2 text-sm text-base-100 placeholder-base-300 transition-colors focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-400/80"
+          className="w-full rounded-lg border border-base-300/40 bg-base-900/60 px-3 py-2 pr-12 text-sm text-base-100 placeholder-base-300 transition-colors focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-400/80"
         />
+        {query.length === 0 && (
+          <kbd
+            aria-hidden="true"
+            className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-base-300/40 px-1.5 py-0.5 font-mono text-xs text-base-300"
+          >
+            ⌘K
+          </kbd>
+        )}
         {isOpen && results.length > 0 && (
           <div className="absolute top-full z-50 mt-2 w-full overflow-hidden rounded-lg border border-base-300/20 bg-base-900 shadow-lg">
             <ul id="search-results-list" role="listbox" aria-label="Search suggestions" className="max-h-96 overflow-y-auto py-1">
