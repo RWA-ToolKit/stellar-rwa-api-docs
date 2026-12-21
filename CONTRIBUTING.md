@@ -25,7 +25,8 @@ adding a new documentation page — is fair game in `docs/`.
 - **Accuracy first.** Code examples must be real and correct against the deployed
   contracts and the current API. Don't invent endpoints, fields, or functions.
 - **No placeholders.** No "TODO", no "coming soon", no lorem ipsum.
-- **Match the voice.** Concise, technical, and honest about limitations.
+- **Match the voice.** Concise, technical, and honest about limitations. See
+  [docs/STYLE_GUIDE.md](docs/STYLE_GUIDE.md) for the prose style rules.
 - **Use the components.** `CalloutBox`, `ApiEndpoint`, and fenced code blocks keep
   pages consistent. See existing pages for patterns.
 - **Update navigation.** If you add a page, add it to `docs/components/nav.ts`.
