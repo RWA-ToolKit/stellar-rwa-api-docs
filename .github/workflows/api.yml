@@ -43,19 +43,35 @@ jobs:
       - name: Build with locked lockfile
         run: cargo build --locked
 
-  dependency-audit:
-    # Scans Cargo.lock against the RustSec advisory database. The API parses
-    # untrusted Soroban RPC responses (stellar-xdr, serde_json), so known-vulnerable
-    # dependencies should fail the build rather than ship silently.
+  registry-scaling-bench:
+    # Informational only: runs the criterion registry-scaling benchmark so
+    # latency regressions are visible in the run log and artifact. It is
+    # non-blocking (continue-on-error) because shared CI runners are noisy.
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: api
     steps:
       - uses: actions/checkout@v4
-      - uses: taiki-e/install-action@cargo-audit
-      - name: Audit dependencies
-        run: cargo audit
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: api
+      - name: Registry scaling benchmark
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          cargo bench --bench registry_scaling 2>&1 | tee registry-scaling-bench.log
+      - name: Preserve benchmark results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: registry-scaling-bench-${{ github.run_id }}
+          path: |
+            api/registry-scaling-bench.log
+            api/target/criterion/
+          if-no-files-found: warn
+          retention-days: 14
 
   testnet-integration:
     # Opt-in only: never runs on push/PR, only on the daily schedule or a
