@@ -18,6 +18,10 @@ repository-wide history lives in
 The running service reports its version from `GET /version`, which reads the
 `version` in `api/Cargo.toml`. The current version is **0.1.0**.
 
+To follow changes without polling this page, subscribe to the Atom feed at
+[`/changelog.xml`](/changelog.xml) in any feed reader. Each version below is one
+feed entry, and the feed is built from this page, so the two always match.
+
 ## Unreleased
 
 Merged to `main` after 0.1.0 and not yet tagged. These ship in the next release.
@@ -59,6 +63,11 @@ Initial release.
   `/assets/:id/dividends`, and `/health`.
 - Compliance summaries are non-PII: counts and a jurisdiction breakdown only.
 
+Notes from earlier internal batches, including the former root-level
+`BATCH_90_API_ENHANCEMENTS.md`, are archived under
+[Historical notes in `CHANGELOG.md`](https://github.com/RWA-ToolKit/stellar-rwa-api-docs/blob/main/CHANGELOG.md#historical-notes).
+Everything they describe shipped in 0.1.0.
+
 ## Entry format
 
 This page and the repository-wide `CHANGELOG.md` both follow
@@ -70,7 +79,7 @@ same shape so the two files stay in sync:
 
 ### Added
 
-- `GET /example` returning `{ id, name }`.
+- `GET /example` returning `{ id, name }` ([#123](https://github.com/RWA-ToolKit/stellar-rwa-api-docs/pull/123)).
 
 ### Changed
 
@@ -102,6 +111,10 @@ Rules for entries:
 - Prefix anything that can break an existing client with **Breaking:** and say
   what to change.
 - Reference the endpoint, parameter, field, header, or status code affected.
+- From the next release onward, link each bullet to its originating pull
+  request — for example a trailing `(#123)` or a markdown link to the PR — so
+  integrators can trace a change back to the exact code change. Historical
+  entries (such as 0.1.0) are not retroactively rewritten.
 - Released sections are titled `<version> — <YYYY-MM-DD>` and match the git tag
   and the `CHANGELOG.md` section.
 

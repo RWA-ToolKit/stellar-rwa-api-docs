@@ -1,4 +1,8 @@
 /**
+ * Validates/falls back a *raw* API-reported version string — NOT the docs
+ * site's own version. For the docs site's own `DOCS_VERSION`/`CONTRACT_VERSION`
+ * constants and staleness comparison, see `docs/lib/version.ts`.
+ *
  * Resolves the deployed API version for the version banner.
  *
  * The value comes from the build: set NEXT_PUBLIC_CONTRACT_VERSION, e.g. from

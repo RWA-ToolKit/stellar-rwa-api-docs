@@ -19,6 +19,13 @@ the indexer derives this from the allowlist intersected with balances.
 |------|------|-------|
 | `id` | number | Registry id |
 
+**Query parameters**
+
+| Name | Type | Default | Notes |
+|------|------|---------|-------|
+| `limit` | number | `50` | Page size. Values above `100` are capped at `100`. |
+| `offset` | number | `0` | Number of holders to skip before the page starts. |
+
 **Response schema** (per holder):
 
 | Field | Type | Notes |
@@ -30,7 +37,7 @@ the indexer derives this from the allowlist intersected with balances.
 **Example**
 
 ```bash
-curl http://localhost:8080/assets/1/holders
+curl http://localhost:8080/v1/assets/1/holders
 ```
 
 ```json
@@ -43,14 +50,52 @@ curl http://localhost:8080/assets/1/holders
 ]
 ```
 
+**Pagination example**
+
+Fetch the second page of 20 holders (holders 21–40 by balance):
+
+```bash
+curl "http://localhost:8080/assets/1/holders?limit=20&offset=20"
+```
+
 **Errors**
 
 Returns `404` with `{ "error": "not_found", … }` when the asset id is unknown. An
 asset with holders but none currently holding a positive balance returns an empty
 array `[]`.
 
+**TypeScript example**
+
+```ts
+const API_BASE_URL = process.env.API_BASE_URL ?? "http://localhost:8080";
+
+interface ApiError {
+  error: string; // stable code: branch on this
+  message: string; // human-readable: do not parse
+  request_id: string; // matches the X-Request-Id header
+}
+
+async function fetchHolders(assetId: number): Promise<unknown[]> {
+  const res = await fetch(`${API_BASE_URL}/assets/${assetId}/holders`);
+  if (!res.ok) {
+    const err = (await res.json().catch(() => null)) as ApiError | null;
+    if (err?.error === "not_found") throw new Error(`No asset with id ${assetId}`);
+    throw new Error(`${err?.error ?? res.status}: ${err?.message ?? res.statusText}`);
+  }
+  return res.json();
+}
+```
+
 <CalloutBox variant="note">
 Holders are sorted by balance, largest first. `share_percent` is computed from
 `balance / total_supply` at index time, so it reflects the most recent 10-second
 refresh.
 </CalloutBox>
+
+## Performance
+
+Responses are served from the in-memory snapshot the indexer refreshes every 10 seconds (`RWA_POLL_INTERVAL_SECS`), so a request never waits on Soroban RPC. Expect sub-millisecond handler time; network latency to the service dominates.
+
+Holder lists are paginated (`offset`/`limit`, default 50, max 100). Page through large holder sets rather than requesting them all.
+
+**Cold start:** until the first poll finishes, the snapshot is empty. `GET /health/ready` returns 503 with `"reason": "no-snapshot-yet"` during that window, so gate traffic on it.

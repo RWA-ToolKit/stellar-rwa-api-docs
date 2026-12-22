@@ -15,7 +15,7 @@
  *   added, renamed, or its headings change.
  */
 
-import { readFileSync, writeFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, statSync, realpathSync } from "node:fs";
 import { join, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -92,6 +92,31 @@ function cleanMarkdown(text) {
       .replace(/\s+/g, " ")
       .trim()
   );
+}
+
+/** Longest build-time snippet, in characters (#918). */
+const SNIPPET_MAX = 160;
+
+/**
+ * A one-line preview of a section for the search dropdown (#918): the leading
+ * sentence(s) of the cleaned text, cut at a word boundary. The search UI shows
+ * a query-aware excerpt when the query matches the body, and falls back to
+ * this snippet when it only matched the title or heading.
+ */
+function buildSnippet(text) {
+  const clean = (text || "").trim();
+  if (clean.length <= SNIPPET_MAX) return clean;
+  const sentences = clean.match(/[^.!?]+[.!?]+(\s|$)/g) || [];
+  let out = "";
+  for (const sentence of sentences) {
+    if ((out + sentence).trim().length > SNIPPET_MAX) break;
+    out += sentence;
+  }
+  out = out.trim();
+  if (out) return out;
+  const cut = clean.slice(0, SNIPPET_MAX);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${(lastSpace > SNIPPET_MAX / 2 ? cut.slice(0, lastSpace) : cut).trim()}…`;
 }
 
 function extractMetadata(content, filePath) {
@@ -227,11 +252,22 @@ function main() {
 
   for (const file of files) {
     const docs = processMdxFile(file);
-    allDocuments.push(...docs);
+    allDocuments.push(...docs.map((doc) => ({ ...doc, snippet: buildSnippet(doc.content) || doc.description })));
   }
 
   writeFileSync(OUTPUT_FILE, JSON.stringify(allDocuments, null, 2), "utf-8");
   console.log(`Generated search index with ${allDocuments.length} searchable sections from ${files.length} pages.`);
 }
 
-main();
+export { buildSnippet, SNIPPET_MAX };
+
+// Run when executed directly (npm run build:search), not when imported by tests.
+// realpath on both sides: on macOS the temp dir is reached through a symlink.
+const invokedDirectly = (() => {
+  try {
+    return Boolean(process.argv[1]) && realpathSync(process.argv[1]) === realpathSync(__filename);
+  } catch {
+    return false;
+  }
+})();
+if (invokedDirectly) main();

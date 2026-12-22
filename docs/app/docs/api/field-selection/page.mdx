@@ -26,33 +26,42 @@ returned as-is.
 | Endpoint | Example |
 | --- | --- |
 | `GET /v1/assets` | `curl "$API_BASE_URL/v1/assets?fields=id,symbol,valuation_usd"` |
-| `GET /v1/assets?query=...` (filtered assets) | `curl "$API_BASE_URL/v1/assets?query=USDC&fields=id,symbol,issuer"` |
-| `GET /v1/assets/{id}/holders` | `curl "$API_BASE_URL/v1/assets/1/holders?fields=address,balance,decimals"` |
-| `GET /v1/assets/{id}/dividends` | `curl "$API_BASE_URL/v1/assets/1/dividends?fields=id,amount,asset_code"` |
-| `GET /v1/events` | `curl "$API_BASE_URL/v1/events?fields=id,type,ledger,created_at"` |
-| `GET /v1/compliance` | `curl "$API_BASE_URL/v1/compliance?fields=asset_id,status,updated_at"` |
+| `GET /v1/assets?asset_type=...` (filtered assets) | `curl "$API_BASE_URL/v1/assets?asset_type=real_estate&fields=id,symbol,issuer"` |
+| `GET /v1/assets/{id}/holders` | `curl "$API_BASE_URL/v1/assets/1/holders?fields=address,balance,share_percent"` |
+| `GET /v1/assets/{id}/dividends` | `curl "$API_BASE_URL/v1/assets/1/dividends?fields=id,total_amount,claimed_percent"` |
+| `GET /v1/events` | `curl "$API_BASE_URL/v1/events?fields=id,event_type,ledger,timestamp"` |
+| `GET /v1/assets/{id}/compliance` (single object) | `curl "$API_BASE_URL/v1/assets/1/compliance?fields=total_records,approved,pending"` |
 
-## Invalid field names
+## Unknown or misspelled field names
 
-Requesting a field that does not exist returns HTTP `400` with an
-`invalid_parameter` error. The message lists the fields that are available for
-that endpoint:
+A field name the endpoint does not return is **rejected, not ignored**: the
+whole request fails with HTTP `400` and the `invalid_parameter` code, and no
+partial result is sent. Names are case-sensitive and must match the response
+keys exactly, so a typo such as `symbl` or `Symbol` is rejected the same way.
+The `message` names the first unknown field and lists every available field in
+alphabetical order, so a client can correct the request:
 
 ```bash
-curl -i "$API_BASE_URL/v1/assets?fields=nope"
+curl -i "$API_BASE_URL/v1/assets/1/holders?fields=address,balanse"
 ```
 
-```json
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
 {
   "error": "invalid_parameter",
-  "message": "unknown field `nope`; available fields: ..."
+  "message": "unknown field `balanse`; available fields: address, balance, share_percent"
 }
 ```
+
+The same request against `/v1/assets` lists the asset fields instead:
+`active, asset_type, compliance_contract, created_at_ledger, decimals, description, dividends_indexed_at_ledger, holders, id, index_error, indexed_at_ledger, issuer, name, paused, symbol, token_contract, total_supply, valuation_cents, valuation_usd`.
 
 See [API · Errors](/docs/api/errors) for the full error envelope and other
 status codes.
 
-## Invalid and duplicate fields
+## Rules for invalid and duplicate fields
 
 - **Unknown names** return `400 invalid_parameter` and no partial result. A name
   counts as known when the first record of the response has that key.
@@ -82,7 +91,7 @@ skipped when the list is empty — an empty list is returned as-is regardless of
 the requested field names.
 
 <CalloutBox variant="note" title="Amount units in partial responses">
-When selecting amount fields like `balance`, remember that values are returned in raw base units. If you plan to format the balance for display, include `decimals` in your field list (or query the parent asset) so you can convert `balance / 10 ** decimals`. Similarly, note that `valuation_cents` is in USD cents while `valuation_usd` is in USD dollars.
+When selecting amount fields like `balance`, remember that values are returned in raw base units. Holder records do not carry `decimals`, so read it from the parent asset (`/v1/assets/{id}?fields=decimals`) and convert with `balance / 10 ** decimals`. Similarly, note that `valuation_cents` is in USD cents while `valuation_usd` is in USD dollars.
 </CalloutBox>
 ## What to read next
 

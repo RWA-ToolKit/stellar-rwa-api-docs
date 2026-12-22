@@ -7,11 +7,22 @@ export const metadata = {
 
 ## CORS errors when calling the API from a browser
 
-**You should not see these.** The API sends a permissive CORS policy on every
-response — `Access-Control-Allow-Origin: *`, with all methods and headers
-allowed (see `tower_http::cors::CorsLayer` in `api/src/routes/mod.rs`). There is
-no allowlist of origins to configure: any browser origin is permitted to call
-any endpoint.
+**You should not see these.** By default the API sends a permissive CORS
+policy on every response — `Access-Control-Allow-Origin: *`, with all methods
+and headers allowed (see `tower_http::cors::CorsLayer` in
+`api/src/routes/mod.rs`). No allowlist of origins is configured out of the box:
+any browser origin is permitted to call any endpoint.
+
+If you *do* want to restrict which origins may call the API, set
+`RWA_CORS_ALLOWED_ORIGINS` to a comma-separated list of origins (for example
+`https://app.example.com,https://staging.example.com`). When it is set, the API
+echoes the request's `Origin` header in `Access-Control-Allow-Origin` only for
+origins on the list, and browser requests from any other origin are rejected by
+the browser. A misconfigured or missing entry in this variable is the most
+common cause of CORS failures on a self-hosted deployment.
+
+For the CORS response headers the API exposes to browser clients, see
+[Browser clients: exposed CORS headers](/docs/api/rate-limits#browser-clients-exposed-cors-headers).
 
 If a browser request is still being blocked, the request almost never reached
 the API's CORS layer in the first place. Check these, in order:
@@ -23,6 +34,10 @@ stripped the CORS headers. Open the Network tab and check the actual response
 status, not just the console error.
 </CalloutBox>
 
+- **Your origin is not in `RWA_CORS_ALLOWED_ORIGINS`.** If the variable is set,
+  confirm the exact scheme, host and port of your browser origin (for example
+  `https://app.example.com`, not `app.example.com`) appear in the list. Origins
+  are matched exactly; a trailing slash or a different port will not match.
 - **Request went to the wrong host or port.** The API serves plain HTTP by
   default (`http://localhost:8080` locally). A typo'd base URL, or calling
   `https://` against a server that only speaks `http://`, fails before CORS is
@@ -48,18 +63,34 @@ status, not just the console error.
 ### Quick check
 
 ```bash
+# Simple request: check the Origin header is accepted
 curl -i -H "Origin: https://example.com" https://your-api-host/stats | grep -i access-control
+
+# Preflight request: confirm OPTIONS is answered with the allowed methods/headers
+curl -i -X OPTIONS \
+  -H "Origin: https://example.com" \
+  -H "Access-Control-Request-Method: GET" \
+  -H "Access-Control-Request-Headers: authorization" \
+  https://your-api-host/stats | grep -i access-control
 ```
 
 A healthy response includes:
 
-```
+```http
 access-control-allow-origin: *
 ```
 
+(Or, when `RWA_CORS_ALLOWED_ORIGINS` is set, `access-control-allow-origin:
+https://example.com` echoed back for an allowed origin.)
+
 If that header is missing, the issue is upstream of the API (proxy, DNS, wrong
 URL) rather than CORS configuration — there is nothing to "allow" on the API
-side, since every origin is already allowed.
+side unless you have set `RWA_CORS_ALLOWED_ORIGINS`. If the header is present
+but names a different origin than the one your browser sent, your origin is not
+on the allowlist.
+
+For the CORS headers exposed to browser clients, see
+[Browser clients: exposed CORS headers](/docs/api/rate-limits#browser-clients-exposed-cors-headers).
 
 ## `503` from `/health`: stale snapshot
 
@@ -127,4 +158,5 @@ service and capture the `/health` body and the indexer logs before filing an
 issue.
 
 For the full field list and the stale-header behavior, see
-[Health & Indexer Lag](/docs/api/health).
+[Health & Indexer Lag](/docs/api/health). For what data freshness means and how
+often the API polls, see [How fresh is the API data?](/docs/faq#how-fresh-is-the-api-data).

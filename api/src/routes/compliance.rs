@@ -178,7 +178,7 @@ mod tests {
     async fn non_numeric_asset_id_returns_400_with_message() {
         let state = state_with(Snapshot::default());
         let app = Router::new()
-            .route("/assets/:id/compliance", get(summary))
+            .route("/assets/{id}/compliance", get(summary))
             .with_state(state);
 
         let response = app

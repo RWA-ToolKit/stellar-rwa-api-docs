@@ -36,6 +36,10 @@ The endpoint always returns `200` while the process is running. It does not
 depend on indexer state, so use [`/health`](/docs/api/health) to check data
 freshness.
 
+## Performance
+
+Returns a compile-time constant with no I/O. Cache it client-side; it changes only on deploy.
+
 ## What to read next
 
 - [API Overview](/docs/api/overview) — full endpoint list.
