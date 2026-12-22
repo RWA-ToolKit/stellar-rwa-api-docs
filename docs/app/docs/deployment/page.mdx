@@ -61,6 +61,33 @@ docker run --rm -p 8080:8080 --env-file api/.env stellar-rwa-api
 The container listens on the `PORT` value, which defaults to 8080. If you change
 `PORT`, update the `-p` mapping and `NEXT_PUBLIC_API_BASE_URL` to match.
 
+## Environment variable reference
+
+The table below consolidates every variable consumed by the API
+(`api/src/config_env.rs`) and listed in `api/.env.example`. Variables marked
+optional fall back to the default shown; required variables have no default and
+must be set explicitly.
+
+| Name | Required / optional | Default | Description |
+|---|---|---|---|
+| `RWA_RPC_URL` | Required | — | Soroban RPC endpoint used for polling and simulation. |
+| `RWA_NETWORK` | Optional | `testnet` | Network label (`testnet` or `mainnet`) used for logging and network-specific behavior. |
+| `RWA_CONTRACT_ID` | Required | — | Contract ID of the RWA token being indexed. |
+| `RWA_REGISTRY_ID` | Optional | — | Registry contract ID; enables registry-backed lookups when set. |
+| `RWA_DIVIDEND_ID` | Optional | — | Dividend contract ID; enables dividend endpoints when set. |
+| `RWA_POLL_INTERVAL_SECS` | Optional | `5` | Interval in seconds between Soroban RPC polls. |
+| `RWA_READ_SOURCE` | Optional | `rpc` | Source used for read queries (`rpc` or a local cache/snapshot mode). |
+| `RWA_DIVIDEND_CACHE_TTL_SECS` | Optional | `30` | Time-to-live in seconds for cached dividend responses. |
+| `RWA_RATE_LIMIT_PER_SECOND` | Optional | `5` | Sustained request rate allowed per client, in requests per second. |
+| `RWA_RATE_LIMIT_BURST` | Optional | `20` | Maximum burst size allowed above the sustained rate. |
+| `RWA_CORS_ALLOWED_ORIGINS` | Optional | — | Comma-separated list of allowed CORS origins; unset disables cross-origin access. |
+| `RWA_METRICS_TOKEN` | Optional | — | Bearer token required to scrape `GET /metrics`; keep in the secret store. |
+| `PORT` | Optional | `8080` | TCP port the HTTP server listens on. |
+| `RUST_LOG` | Optional | `info` | Log filter directive for the API process (e.g. `info,rwa_api=debug`). |
+
+The rate-limit tunables match the defaults documented in the
+[rate limits](/docs/api/rate-limits) page (5 requests/second, burst 20).
+
 ## Sample container deployment
 
 ```yaml
