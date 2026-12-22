@@ -107,6 +107,23 @@ can call the API directly from the browser.
 `total_holders` is the count of **distinct approved addresses** across all assets;
 `last_indexed_ledger` is the ledger the most recent successful refresh read from.
 
+On a fresh deployment, before any asset has been indexed, `/stats` still returns
+every field with zeroed values rather than `null` — `tvl_cents` is `"0"` and
+`tvl_usd` is `0.0`:
+
+```json
+{
+  "total_assets": 0,
+  "active_assets": 0,
+  "tvl_cents": "0",
+  "tvl_usd": 0.0,
+  "total_holders": 0,
+  "total_distributions": 0,
+  "last_indexed_ledger": 0,
+  "last_updated": "2026-07-09T08:43:12.101772791+00:00"
+}
+```
+
 ## FAQ
 
 ### Why REST instead of GraphQL?

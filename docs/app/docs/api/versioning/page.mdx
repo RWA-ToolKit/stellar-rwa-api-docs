@@ -33,7 +33,7 @@ for the deployed contract IDs and their exact version constants.
 When the indexer encounters a version outside its supported range it logs a
 structured error at the `WARN` level and returns early from the refresh cycle:
 
-```text
+```
 WARN rwa_api::indexer: ABI version check failed
   contract="CAR4XY3CEBQWFOL27JEWFW34KXSIZA7RFKDQMEIV7ZU723RWY37I2SYX"
   label="dividend"
@@ -44,14 +44,15 @@ WARN rwa_api::indexer: ABI version check failed
 
 The error message format is:
 
-```text
+```
 {contract} ABI version {actual} is not in supported range {min}..={max}
 ```
 
-The `/health` endpoint reports the
-[`degraded` state](/docs/api/health#degraded-state) once the last successful
-poll is older than the stale-data threshold (`max_age_seconds`, 30 seconds by
-default), because every refresh fails while the mismatch lasts. The last successfully
+The `/health` endpoint will reflect `degraded` state once the last successful
+poll is older than the stall threshold, which defaults to three poll intervals
+(30 seconds at the default 10-second poll interval). Override it with the
+`RWA_HEALTH_MAX_POLL_AGE_SECS` environment variable. See
+[Health & Indexer Lag](/docs/api/health#threshold) for details. The last successfully
 indexed snapshot continues to be served until a compatible version is deployed
 or the indexer is upgraded.
 

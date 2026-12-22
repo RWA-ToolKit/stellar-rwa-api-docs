@@ -19,6 +19,13 @@ the indexer derives this from the allowlist intersected with balances.
 |------|------|-------|
 | `id` | number | Registry id |
 
+**Query parameters**
+
+| Name | Type | Default | Notes |
+|------|------|---------|-------|
+| `limit` | number | `50` | Page size. Values above `100` are capped at `100`. |
+| `offset` | number | `0` | Number of holders to skip before the page starts. |
+
 **Response schema** (per holder):
 
 | Field | Type | Notes |
@@ -41,6 +48,14 @@ curl http://localhost:8080/v1/assets/1/holders
     "share_percent": 100.0
   }
 ]
+```
+
+**Pagination example**
+
+Fetch the second page of 20 holders (holders 21–40 by balance):
+
+```bash
+curl "http://localhost:8080/assets/1/holders?limit=20&offset=20"
 ```
 
 **Errors**
