@@ -131,18 +131,18 @@ Order: newest-first by `ledger`, then `id`. Page size: `limit`, default 50, capp
 
 ## Worked example
 
-The following script fetches the latest events from the current Testnet deployment and prints a compact summary. To poll for new events, see [Ordering and pagination](#ordering-and-pagination). The amount table below shows how to convert `Transfer` amounts using the token's decimals.
+The following script fetches the latest events from your API deployment and prints a compact summary. To poll for new events, see [Ordering and pagination](#ordering-and-pagination). The amount table below shows how to convert `Transfer` amounts using the token's decimals.
 
 ```bash
-# Set the base URL for the current Testnet deployment
-export API_BASE_URL="https://api.testnet.example.com"
+# Point this at your own API deployment (placeholder host shown; there is no public hosted API)
+export API_BASE_URL="https://your-api-host.example"
 
 # Fetch the first page of events
 curl -s "$API_BASE_URL/v1/events?limit=5" | jq .
 ```
 
 ```ts
-const API_BASE_URL = process.env.API_BASE_URL ?? "https://api.testnet.example.com";
+const API_BASE_URL = process.env.API_BASE_URL ?? "https://your-api-host.example";
 
 async function fetchEvents(limit = 20) {
   const res = await fetch(`${API_BASE_URL}/v1/events?limit=${limit}`);
@@ -159,7 +159,7 @@ for (const event of events) {
 ```
 
 <CalloutBox variant="tip" title="Verify against Testnet">
-Run the snippet above with `API_BASE_URL` pointed at the current Testnet deployment. A successful response returns a JSON array of events (possibly empty on a fresh deployment or right after a restart), newest first.
+Run the snippet above with `API_BASE_URL` pointed at your deployment (for example `http://localhost:8080` when running the API locally). A successful response returns a JSON array of events (possibly empty on a fresh deployment or right after a restart), newest first.
 </CalloutBox>
 
 **Event payload amount units:**

@@ -56,10 +56,32 @@ path is normalized to it, including
 | `413` | `payload_too_large` | The request body exceeded the size limit |
 | `429` | `too_many_requests` | The per-IP rate limit was exceeded |
 | `500` | `internal_server_error` | Unexpected server error |
-| `503` | `service_unavailable` | The service cannot answer right now |
+| `503` | `service_unavailable` | The service cannot answer right now. Data routes do **not** return this when the indexer is degraded, for example after a contract ABI version mismatch: see [Indexer degraded](#indexer-degraded-abi-version-mismatch) below |
 
 `GET /health` is a status report rather than an error: it returns its own JSON
 status document, with a `503` status while the snapshot is stale.
+
+## Indexer degraded (ABI version mismatch)
+
+When the indexer reads a contract whose ABI `VERSION` is outside the supported
+range, every refresh fails until a compatible version is deployed (see
+[Versioning: what happens on a version mismatch](/docs/api/versioning#what-happens-on-a-version-mismatch)).
+Data routes keep answering from the last good snapshot instead of failing:
+they return `200` with the usual body, plus staleness headers.
+
+```http
+HTTP/1.1 200 OK
+X-Data-Stale: true
+X-Data-Age-Seconds: 95
+X-Indexer-Consecutive-Failures: 9
+```
+
+The `503` for this case comes from the health endpoints, not the data routes:
+`GET /health` reports `"status": "degraded"` (see
+[Health: degraded state](/docs/api/health)) and `GET /health/ready` reports
+`not-ready` until the first successful poll. Both return their own status
+documents rather than the error body above. Alert on `X-Data-Stale` or on
+`/health`, not on `503` from data routes.
 
 ## Invalid field selection
 
@@ -70,7 +92,7 @@ fields that are available, so a client can correct the request:
 ```json
 {
   "error": "invalid_parameter",
-  "message": "unknown field \"symbl\"; available fields: id, symbol, name, issuer, status"
+  "message": "unknown field `symbl`; available fields: active, asset_type, compliance_contract, created_at_ledger, decimals, description, dividends_indexed_at_ledger, holders, id, index_error, indexed_at_ledger, issuer, name, paused, symbol, token_contract, total_supply, valuation_cents, valuation_usd"
 }
 ```
 

@@ -35,6 +35,8 @@ Example:
 
 ### Changed
 
+- Bumped `stellar-strkey` from `0.0.13` to `0.0.18`, the address (G… and C…)
+  decoding crate used for validation (#935).
 - Folded the historical `BATCH_90_API_ENHANCEMENTS.md` scratch notes into this
   changelog and removed the root-level file; its content is preserved below
   under "Historical notes" (#745).

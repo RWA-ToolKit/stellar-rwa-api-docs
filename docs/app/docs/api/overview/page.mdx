@@ -34,6 +34,12 @@ retries on the next tick. The API never panics on a transient failure.
 - **Amounts are raw base units.** Divide by `10 ** decimals` to get a display
   value. The asset's `decimals` is included on each asset.
 - **Cents.** `valuation_cents` is USD cents; `valuation_usd = valuation_cents / 100`.
+- **Example URLs.** Examples call `http://localhost:8080`, the address of a
+  locally running API, or read the base URL from `API_BASE_URL`. Where a hosted
+  deployment is meant, they use the placeholder `https://your-api-host.example`.
+  There is no public hosted API: replace the placeholder with your own host. Data
+  routes live under `/v1` (for example `/v1/assets/1/dividends`); `/`,
+  `/version`, `/health` and `/metrics` stay at the root.
 
 ## Endpoints
 
