@@ -152,8 +152,11 @@ caveats apply:
 - Addresses are matched as exact, case-sensitive strings. A lowercased or otherwise
   altered `G...` address finds nothing and returns the empty position.
 
-Example: `GET /v1/holders/G.../position`
-for an address with no positive balance:
+### Example: address held the asset but its balance is now zero
+
+An address that once held an asset and transferred its full balance out (so its
+on-chain balance is now `0`) gets **HTTP 200** with the empty position. The asset is
+pruned from `positions`; if it was the address's only asset, the body is:
 
 ```http
 HTTP/1.1 200 OK
@@ -168,6 +171,31 @@ Content-Type: application/json
   "positions": []
 }
 ```
+
+### Example: address that never held the asset
+
+An address that has never held any asset (or is malformed / non-Stellar) gets the
+same **HTTP 200** response. This endpoint **never returns `404`**:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
+
+```json
+{
+  "address": "G...",
+  "asset_count": 0,
+  "total_value_usd": 0.0,
+  "positions": []
+}
+```
+
+Both cases are **indistinguishable in the response body** — the endpoint does not
+report whether the address previously held and sold, or never held at all. Clients
+building dashboards that must distinguish "held and sold" from "never held" should
+track holdings history themselves (e.g. from transfer events) rather than inferring
+it from this response.
 
 `positions` is always an array, never `null`. Check `asset_count === 0` (or
 `positions.length === 0`) to tell whether an address holds anything. Do not treat a

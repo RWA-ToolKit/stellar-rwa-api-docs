@@ -124,8 +124,26 @@ const op = registry.call(
   compliance contract for the actual holding restrictions.
 - **Deactivation is admin-only** and only affects TVL and listing, not the token.
 
-## Keeping this page accurate
+## Common Mistakes
 
-If you change a method, address, auth rule or error code on this page, follow the
-steps in [CONTRACT_VALIDATION.md](https://github.com/RWA-ToolKit/stellar-rwa-api-docs/blob/main/docs/CONTRACT_VALIDATION.md)
-and run `npm test` before opening a PR.
+- **Assuming the asset list is immediately up to date.** The API's `/assets`
+  endpoint and the web app's explore page are backed by an indexer that reads
+  registry events. Right after `register_asset` (or `deactivate_asset`), the
+  list can be stale until the first indexer refresh completes. For
+  latency-sensitive flows, read `get_asset` / `get_all_assets` directly from
+  the contract instead of relying on the cached list.
+- **Treating `valuation` as live.** The registry stores the issuer-declared
+  valuation at registration time. If the issuer later calls
+  `update_valuation` on the asset-token contract, the registry is **not**
+  updated automatically — query the token contract for the current figure.
+- **Using the registry as a trust signal.** Registration is permissionless
+  (auth is the issuer, not the admin), so a listed asset is self-attestation
+  only. Always check the compliance contract for holding restrictions before
+  integrating with an asset.
+- **Expecting `deactivate_asset` to freeze the token.** Deactivation only
+  excludes the asset from TVL and listing; transfers and balances on the
+  asset-token contract are unaffected. Use the compliance contract to enforce
+  restrictions.
+- **Confusing `asset_count` with active assets.** `asset_count` returns the
+  total registered (active or not). Filter on `active` when you need the
+  current set, and remember `total_value_locked` only sums active assets.

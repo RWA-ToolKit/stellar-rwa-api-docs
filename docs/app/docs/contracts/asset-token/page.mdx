@@ -81,6 +81,28 @@ tokens**. `valuation` is always USD cents (scale `2`), independent of the token'
 `decimals`. Apply the conversion above using the returned `decimals` before
 displaying any amount.
 
+## SEP-41 compliance
+
+The Asset Token contract implements the [SEP-41 token interface](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0041.md) — the standard fungible token interface on Stellar — with compliance gating layered on top.
+
+**Implemented as-is (SEP-41):**
+
+- `transfer(from, to, amount)`
+- `balance(id)`
+- `total_supply()`
+- `mint(admin, to, amount)`
+- `burn(from, amount)`
+
+**Extended or gated by the compliance contract:**
+
+- `transfer` and `mint` additionally require both parties (or the recipient, for `mint`) to pass `is_allowed` on the compliance contract before any balance moves.
+- `pause` / `unpause` — halts or resumes all transfers and mints.
+- `update_valuation` — records the asset's USD-cents valuation.
+- `set_compliance` — swaps the compliance contract used for gating.
+- `get_metadata` — returns the full `AssetMetadata` record (including `decimals`, `valuation`, and `compliance_contract`).
+
+Because the token conforms to SEP-41, standard wallets and tooling can read balances and supply, but any transfer or mint will fail unless the compliance gate approves it.
+
 ## Function reference
 
 ### `initialize`
