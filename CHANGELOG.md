@@ -55,6 +55,26 @@ Example:
   changelog and removed the root-level file; its content is preserved below
   under "Historical notes" (#745).
 
+### Fixed
+
+- Restored `thiserror` to `2` and `arc-swap` to `1.9.5` in `api/Cargo.toml`
+  and `api/Cargo.lock`. Both had already been upgraded by dependabot (#843,
+  #858) but were silently reverted back to `thiserror = "1"` / `arc-swap`
+  `1.9.2` — along with several other unrelated dependency bumps (axum,
+  stellar-xdr, rand, criterion) — when PR #853 merged from a stale base
+  branch. This change only restores the two versions covered by #994 and
+  #993; the other deps reverted by the same merge are out of scope here and
+  still need the same treatment (#994, #993).
+- Restored `tailwindcss`, `autoprefixer` and `postcss` to `docs/package.json`
+  devDependencies, bumped to their latest known-compatible 3.x/10.x/8.x
+  ranges ahead of the planned Tailwind v4 migration. All three were silently
+  dropped from `package.json` by an unrelated stale-base-branch merge (PR
+  #793) along with `@mdx-js/loader`, `@next/mdx` and several test
+  dependencies, even though `docs/tailwind.config.ts` and
+  `docs/postcss.config.mjs` still reference them. `@next/mdx` is still
+  missing and is required by `docs/next.config.mjs` — that is a separate,
+  currently-broken build and is out of scope for #991 (#991).
+
 ## Historical notes
 
 ### Batch 90 API enhancements (archived)
