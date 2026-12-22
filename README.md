@@ -25,18 +25,18 @@ Both projects here are built entirely around Soroban smart contracts.
   transfer gate (cross-contract `is_allowed` checks), jurisdiction rules, and KYC
   expiry.
 
-### Network & deployed contracts (Testnet)
+### Network & deployed contracts (testnet)
 
 Network passphrase: `Test SDF Network ; September 2015` · RPC:
 `https://soroban-testnet.stellar.org`
 
-> The Testnet passphrase must be quoted **byte-identically** everywhere it
+> The testnet passphrase must be quoted **byte-identically** everywhere it
 > appears — `Test SDF Network ; September 2015` (note the space before and after
 > the semicolon). A single mismatched character causes signature verification to
 > fail. When in doubt, copy it from this line.
 
 > The contract ids below are the single source of truth for the deployed
-> Testnet contracts. The getting-started page
+> testnet contracts. The getting-started page
 > (`docs/app/docs/getting-started/page.mdx`) must reference the same ids — keep
 > both lists in sync when redeploying.
 
@@ -77,7 +77,7 @@ snapshot, and holds no keys — it never signs or submits transactions.
 
 ```bash
 cd api
-cp .env.example .env      # Testnet defaults are pre-filled
+cp .env.example .env      # testnet defaults are pre-filled
 cargo run                 # listens on 0.0.0.0:8080
 ```
 

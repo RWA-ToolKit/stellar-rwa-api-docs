@@ -9,6 +9,8 @@ This guide describes how we write and structure documentation across the repo.
 - Keep terminology consistent with the API reference (e.g. `jurisdiction`, `contract`, `status`).
 - Use fenced code blocks with an explicit language tag.
 - Use sentence case for headings: capitalize only the first word plus proper nouns and acronyms (e.g. `## Rate limits`, `## HTTP caching with ETags`, `## Request IDs`). Do not use Title Case.
+- Refer to the read path as "Soroban RPC" on first mention in a page, and bare "RPC" for every mention after that on the same page. Don't write "the RPC endpoint". This does not apply to literal values (URLs, env vars, code) such as `soroban-testnet.stellar.org` or `SOROBAN_RPC_URL`.
+- Write "testnet" and "mainnet" lowercase in prose, matching the Stellar ecosystem convention (developers.stellar.org). This applies to prose only — leave literal env var values, URLs, and code identifiers (e.g. `RWA_NETWORK=testnet`, `soroban-testnet.stellar.org`) exactly as they are.
 
 ## Worked examples
 

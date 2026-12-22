@@ -246,6 +246,14 @@ Follow the [documentation style guide](./STYLE_GUIDE.md).
 The site targets WCAG 2.1 Level AA; see [ACCESSIBILITY.md](./ACCESSIBILITY.md) for
 the audit and rationale. Tick each item that applies before you open a PR.
 
+If your change adds or modifies a file under `docs/components/`, also check it
+against [ACCESSIBILITY.md](./ACCESSIBILITY.md)'s "Scope of Audit" and
+"Findings & Remediations" sections — they list the specific ARIA roles, focus
+rings, and contrast fixes each audited component (`DocHeader`, `Sidebar`,
+`Search`, `CodeBlock`, `CalloutBox`, `ApiEndpoint`, `ErrorCodeTable`,
+`VersionBanner`, `PrevNext`) must keep, so a new change doesn't regress a
+finding that was already remediated there.
+
 - [ ] Every image has alt text (`![alt](...)`) that describes its content or
       purpose. Do not start with "image of" or "picture of".
 - [ ] Purely decorative images use empty alt text (`![](...)`).
