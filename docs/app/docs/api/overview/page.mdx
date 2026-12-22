@@ -67,6 +67,23 @@ Errors return an appropriate HTTP status and a JSON body:
 | `404` | `not_found` | Unknown asset id |
 | `400` | — | Non-numeric `:id` path (rejected by the router) |
 
+## Testnet status
+
+Something failing against testnet? Check whether it is the network before your code.
+A scheduled CI job runs the API's integration tests against the live Soroban testnet
+RPC every day at 06:00 UTC:
+
+[![Testnet integration status](https://github.com/RWA-ToolKit/stellar-rwa-api-docs/actions/workflows/api.yml/badge.svg?event=schedule)](https://github.com/RWA-ToolKit/stellar-rwa-api-docs/actions/workflows/api.yml?query=event%3Aschedule)
+
+- **Passing:** the API's view calls against testnet worked on the latest run.
+- **Failing:** the latest scheduled run failed. Open [the scheduled runs](https://github.com/RWA-ToolKit/stellar-rwa-api-docs/actions/workflows/api.yml?query=event%3Aschedule); the
+  job summary says whether the failure is a one-off blip or persistent drift (an
+  earlier scheduled run also failed), and the run keeps the full log as an artifact.
+
+The badge reflects the scheduled job only, never pull requests, so a broken branch
+does not turn it red. It is a daily signal, not live uptime monitoring: an outage that
+starts after 06:00 UTC shows up in the next day's run.
+
 ## CORS
 
 All origins, methods and headers are allowed, so the docs site and the web app
