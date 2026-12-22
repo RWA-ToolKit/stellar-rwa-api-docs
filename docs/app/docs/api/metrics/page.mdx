@@ -90,6 +90,10 @@ scrape_configs:
       - targets: ["rwa-api.internal:8080"]
 ```
 
+## Performance
+
+Rendering the Prometheus text reads in-memory counters only. A 15 to 30 second scrape interval is plenty given the 10 second poll.
+
 ## What to read next
 
 - [Indexer Metrics](/docs/metrics) — every series, its type and the suggested alert.

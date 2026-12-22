@@ -144,6 +144,17 @@ unclaimed in escrow. Clients that enforce a claim window should treat such a
 record as "expired for display" while noting the funds are still claimable
 on-chain.
 
+## Version history
+
+The indexer accepts dividend contract `VERSION` values `1` through `3` (see
+[Contract ABI Versions](/docs/api/versioning)). This page describes the v3
+contract. v3 added snapshot-based claim and cancel. This repository does not
+document how v1 and v2 handled claim or cancel, so for those differences see the
+contracts repository's changelog and `DEPLOYMENTS.md`.
+
+A contract outside that range is not indexed; the API keeps serving the last
+good snapshot.
+
 ## Code example
 
 ```ts
@@ -186,3 +197,9 @@ const claim = dividend.call(
   reclaimed by the issuer. Plan distribution windows accordingly.
 - **Payment-token decimals differ** from the asset token. Amounts here are in the
   payment token's base units (7 for classic Stellar assets / SACs).
+
+## Keeping this page accurate
+
+If you change a method, address, auth rule or error code on this page, follow the
+steps in [CONTRACT_VALIDATION.md](https://github.com/RWA-ToolKit/stellar-rwa-api-docs/blob/main/docs/CONTRACT_VALIDATION.md)
+and run `npm test` before opening a PR.

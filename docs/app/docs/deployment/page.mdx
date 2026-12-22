@@ -31,17 +31,62 @@ Set the RPC and deployment values in the service environment (names may vary by
 the API release):
 
 ```dotenv
-SOROBAN_RPC_URL=https://soroban-testnet.stellar.org
-RWA_NETWORK=testnet
-RWA_CONTRACT_ID=C...
-RWA_POLL_INTERVAL_MS=5000
+RWA_RPC_URL=https://soroban-testnet.stellar.org
+RWA_REGISTRY_ID=CBX5SMLTXX6JP4HA5GQIO2V6QM7WCUGL2GZ6D4U773HMRI6RXISKPUR3
+RWA_DIVIDEND_ID=CAR4XY3CEBQWFOL27JEWFW34KXSIZA7RFKDQMEIV7ZU723RWY37I2SYX
+RWA_POLL_INTERVAL_SECS=10
 RWA_METRICS_TOKEN=change-me
 PORT=8080
 ```
 
-Keep credentials such as `RWA_METRICS_TOKEN` in the platform secret store, not in
-an image or a committed `.env` file. Use a separate deployment and contract ID
-for each network.
+The variables are documented in `api/.env.example`, which is the template for a
+local `.env` file. Keep credentials such as `RWA_METRICS_TOKEN` in the platform
+secret store, not in an image or a committed `.env` file. Use a separate
+deployment and contract ID for each network.
+
+## Build the API image
+
+The API ships a multi-stage `api/Dockerfile`. The `builder` stage
+(`rust:1.83-slim`) compiles the release binary with cargo-chef dependency
+caching. The `runtime` stage (`debian:bookworm-slim`) copies only the binary,
+runs as UID 1000, exposes port 8080, and checks `GET /health` every 30 seconds.
+The build context is `api/`, and its `.dockerignore` keeps `.env` out of the
+image, so pass configuration at run time.
+
+```sh
+docker build -t stellar-rwa-api ./api
+docker run --rm -p 8080:8080 --env-file api/.env stellar-rwa-api
+```
+
+The container listens on the `PORT` value, which defaults to 8080. If you change
+`PORT`, update the `-p` mapping and `NEXT_PUBLIC_API_BASE_URL` to match.
+
+## Environment variable reference
+
+The table below consolidates every variable consumed by the API
+(`api/src/config_env.rs`) and listed in `api/.env.example`. Variables marked
+optional fall back to the default shown; required variables have no default and
+must be set explicitly.
+
+| Name | Required / optional | Default | Description |
+|---|---|---|---|
+| `RWA_RPC_URL` | Required | — | Soroban RPC endpoint used for polling and simulation. |
+| `RWA_NETWORK` | Optional | `testnet` | Network label (`testnet` or `mainnet`) used for logging and network-specific behavior. |
+| `RWA_CONTRACT_ID` | Required | — | Contract ID of the RWA token being indexed. |
+| `RWA_REGISTRY_ID` | Optional | — | Registry contract ID; enables registry-backed lookups when set. |
+| `RWA_DIVIDEND_ID` | Optional | — | Dividend contract ID; enables dividend endpoints when set. |
+| `RWA_POLL_INTERVAL_SECS` | Optional | `5` | Interval in seconds between Soroban RPC polls. |
+| `RWA_READ_SOURCE` | Optional | `rpc` | Source used for read queries (`rpc` or a local cache/snapshot mode). |
+| `RWA_DIVIDEND_CACHE_TTL_SECS` | Optional | `30` | Time-to-live in seconds for cached dividend responses. |
+| `RWA_RATE_LIMIT_PER_SECOND` | Optional | `5` | Sustained request rate allowed per client, in requests per second. |
+| `RWA_RATE_LIMIT_BURST` | Optional | `20` | Maximum burst size allowed above the sustained rate. |
+| `RWA_CORS_ALLOWED_ORIGINS` | Optional | — | Comma-separated list of allowed CORS origins; unset disables cross-origin access. |
+| `RWA_METRICS_TOKEN` | Optional | — | Bearer token required to scrape `GET /metrics`; keep in the secret store. |
+| `PORT` | Optional | `8080` | TCP port the HTTP server listens on. |
+| `RUST_LOG` | Optional | `info` | Log filter directive for the API process (e.g. `info,rwa_api=debug`). |
+
+The rate-limit tunables match the defaults documented in the
+[rate limits](/docs/api/rate-limits) page (5 requests/second, burst 20).
 
 ## Sample container deployment
 
@@ -51,9 +96,9 @@ services:
     image: ghcr.io/rwa-toolkit/stellar-rwa-api:latest
     restart: unless-stopped
     environment:
-      SOROBAN_RPC_URL: https://soroban-testnet.stellar.org
-      RWA_NETWORK: testnet
-      RWA_CONTRACT_ID: ${RWA_CONTRACT_ID}
+      RWA_RPC_URL: https://soroban-testnet.stellar.org
+      RWA_REGISTRY_ID: ${RWA_REGISTRY_ID}
+      RWA_DIVIDEND_ID: ${RWA_DIVIDEND_ID}
       RWA_METRICS_TOKEN: ${RWA_METRICS_TOKEN}
       PORT: "8080"
     ports:
@@ -79,6 +124,25 @@ During rollout, wait for `/health` and a recent poll timestamp in metrics before
 removing the previous instance. Keep graceful shutdown enabled so an in-flight
 poll can finish without publishing a partial snapshot.
 
+## Graceful shutdown and SIGTERM
+
+On `SIGTERM` (or `SIGINT`), the API stops accepting new connections and gives
+in-flight HTTP requests up to `RWA_SHUTDOWN_TIMEOUT_SECS` seconds to finish. The
+default is **30 seconds**. The indexer's poll loop stops starting new refresh
+cycles as soon as the signal is received, and the process then waits up to the
+same timeout for the indexer task to return. Connections still open when the
+HTTP timeout expires are dropped.
+
+Because the two waits run one after the other, the worst-case time from SIGTERM
+to exit is about **2 × `RWA_SHUTDOWN_TIMEOUT_SECS`** (60 seconds by default). Set
+the orchestrator's kill grace period above that, with some margin:
+
+- Kubernetes: `terminationGracePeriodSeconds: 90` (the Kubernetes default of 30
+  is shorter than the worst case, so the process can be `SIGKILL`ed mid-drain).
+- Docker Compose: `stop_grace_period: 90s` (Docker's default is 10 seconds).
+
+If you raise `RWA_SHUTDOWN_TIMEOUT_SECS`, raise the grace period to match.
+
 ## Self-host the documentation site
 
 From the repository root, build the docs image with its public URL, then start
@@ -92,15 +156,15 @@ docker run --rm -p 3000:3000 stellar-rwa-docs
 Pass other public settings from `docs/.env.example` with additional
 `--build-arg` flags. Rebuild the image when these values change.
 
-## Deployed Contract Versions
+## Deployed contract versions
 
 This matrix maps each docs release (by its `CHANGELOG.md` heading) to the
-Testnet contract addresses it documents and the contract build they came from.
+testnet contract addresses it documents and the contract build they came from.
 Addresses match `docs/lib/contracts.ts` and the README. Git tags and contract
 versions are only listed where they are recorded in this repository; otherwise
 the cell says so.
 
-| Docs release (CHANGELOG) | Contract | Testnet address | Contract git tag / build |
+| Docs release (CHANGELOG) | Contract | testnet address | Contract git tag / build |
 |---|---|---|---|
 | `[0.1.0]` — 2026-07-09 (also `[Unreleased]`) | registry | `CBX5SMLTXX6JP4HA5GQIO2V6QM7WCUGL2GZ6D4U773HMRI6RXISKPUR3` | not tagged yet (build unrecorded) |
 | `[0.1.0]` — 2026-07-09 (also `[Unreleased]`) | compliance | `CBUERYDM7DXTZLLKDBRJKUBPFJ7M4OSUN4T7XKUARU345RLXNAIQD2IU` | not tagged yet (build unrecorded) |

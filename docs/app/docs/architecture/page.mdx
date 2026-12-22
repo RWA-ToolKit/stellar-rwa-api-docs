@@ -26,6 +26,28 @@ with jittered exponential backoff between `RETRY_BASE_DELAY` (150ms) and
 cycle. If a full cycle still fails, the API keeps serving the last good
 snapshot rather than erroring.
 
+### Snapshot invalidation and swap semantics
+
+Snapshots are immutable once built. When a poll cycle succeeds, the indexer
+constructs a brand-new snapshot and publishes it with a single atomic
+`ArcSwap::store` (see `api/src/snapshot_bounds.rs`). There is no in-place
+mutation and no partial update: readers either see the entire previous
+snapshot or the entire new one.
+
+Each request handler calls `snapshot()` once at the start of the handler and
+holds that `Arc` for the duration of the call. Because the `Arc` keeps the
+underlying data alive, an in-flight request is unaffected by a swap that
+happens mid-request — it finishes against the snapshot it loaded. The
+consistency guarantee is therefore **per request**, not global: two concurrent
+requests may observe different snapshots (one before the swap, one after), but
+no single request ever sees a torn or mixed view of the data.
+
+When a refresh cycle fails, the stale guard (`api/src/stale_guard.rs`) records
+the failure and the last successful refresh time. The last good snapshot stays
+published, and responses are marked as stale (surfaced via `last_updated` on
+`GET /stats`) so clients can tell that the data is older than the normal
+`POLL_INTERVAL` bound.
+
 ## Performance and SLO expectations
 
 These are the concrete numbers integrators can design around today:
