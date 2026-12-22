@@ -70,6 +70,12 @@ body. Any other error from this route (for example a `500` from an internal
 failure) uses the shared error shape documented in
 [Errors](/docs/api/errors).
 
+## Performance
+
+`/health` reads two timestamps and does no I/O, so it is cheap enough for frequent probes. Use `/health/live` for liveness and `/health/ready` for readiness.
+
+It returns 503 with `"status": "degraded"` while the snapshot is older than the stall threshold, including before the first poll.
+
 ## What to read next
 
 - [API Overview](/docs/api/overview) — full endpoint list and the health endpoint's role.

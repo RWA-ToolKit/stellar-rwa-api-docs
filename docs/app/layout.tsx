@@ -16,6 +16,12 @@ export const metadata: Metadata = {
     template: "%s · Stellar RWA Docs",
   },
   description,
+  // Lets feed readers discover the changelog feed (#922) from any page.
+  alternates: {
+    types: {
+      "application/atom+xml": [{ url: "/changelog.xml", title: "Stellar RWA API changelog" }],
+    },
+  },
   openGraph: {
     title: {
       default: "Stellar RWA Docs",

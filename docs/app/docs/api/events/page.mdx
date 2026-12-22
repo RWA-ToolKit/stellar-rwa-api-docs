@@ -236,6 +236,14 @@ New to Stellar or this API? These terms appear throughout the page:
 - **Entry point** — a callable contract function. Each state-changing entry point emits one event.
 - **High-water mark** — the highest `ledger` a client has already processed. This endpoint has no cursor, so clients poll and keep only events whose `ledger` is above their mark. See [Ordering and pagination](#ordering-and-pagination).
 
+## Performance
+
+Responses are served from the in-memory snapshot the indexer refreshes every 10 seconds (`RWA_POLL_INTERVAL_SECS`), so a request never waits on Soroban RPC. Expect sub-millisecond handler time; network latency to the service dominates.
+
+The indexer keeps at most 200 recent events in a ring buffer, so `limit` bounds both payload size and the work done per request.
+
+**Cold start:** until the first poll finishes, the snapshot is empty. `GET /health/ready` returns 503 with `"reason": "no-snapshot-yet"` during that window, so gate traffic on it.
+
 ## What to read next
 
 - [API Overview](/docs/api/overview) — conventions, caching, and the full endpoint list.
