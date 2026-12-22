@@ -144,6 +144,17 @@ unclaimed in escrow. Clients that enforce a claim window should treat such a
 record as "expired for display" while noting the funds are still claimable
 on-chain.
 
+## Version history
+
+The indexer accepts dividend contract `VERSION` values `1` through `3` (see
+[Contract ABI Versions](/docs/api/versioning)). This page describes the v3
+contract. v3 added snapshot-based claim and cancel. This repository does not
+document how v1 and v2 handled claim or cancel, so for those differences see the
+contracts repository's changelog and `DEPLOYMENTS.md`.
+
+A contract outside that range is not indexed; the API keeps serving the last
+good snapshot.
+
 ## Code example
 
 ```ts
