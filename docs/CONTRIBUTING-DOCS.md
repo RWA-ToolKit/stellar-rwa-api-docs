@@ -54,6 +54,21 @@ be merged if this command fails.
 
 `npm run check:mdx-samples` — see [Local CI checks](#local-ci-checks) above.
 
+## Verifying JSON response examples
+
+Worked examples and JSON response samples must match the live API. The
+`scripts/verify-doc-examples.mjs` script checks each `bash`/`sh` `curl` example
+under `docs/app` against the next `json` fence, comparing key names and value
+types (not values). It runs weekly in the `doc-examples-drift` workflow, not on
+pull requests, so a drift report will not block your PR. Its exit codes and
+troubleshooting steps are in
+[DOC_EXAMPLES_VERIFICATION.md](./DOC_EXAMPLES_VERIFICATION.md).
+
+When you add a `curl` example, write it as a `bash` fence with a literal
+`https://<host>/<path>` URL placed before any value-taking flags, followed
+directly by a valid `json` fence. Run the script from the repository root with
+`API_BASE_URL` set to check it locally.
+
 ## Adding a page
 
 1. Create `docs/app/docs/<section>/<page>/page.mdx`, following an existing page in the same section.
