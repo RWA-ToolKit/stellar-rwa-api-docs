@@ -34,6 +34,11 @@ It does **not** run the samples, resolve imports, or type-check them. Blocks
 fenced as `bash`, `json`, `rust`, or other languages are skipped. Run it any time
 you add or change a TypeScript example in an MDX file.
 
+Every fenced block must carry a language tag: a bare ` ``` ` fence is reported
+as an error. Use ` ```text ` for plain output (logs, diagrams, header lines) with
+no language. `text` is also the fallback label that the `CodeBlock` component
+shows when no `language` prop is given.
+
 ### Production build
 
 ```bash
