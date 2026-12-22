@@ -27,6 +27,7 @@ If this PR changes anything under `docs/`, confirm it follows
 - [ ] Formatting rules are followed (headings, code fences, components like `CalloutBox` / `ApiEndpoint`)
 - [ ] Code examples are real and correct — no placeholders, TODOs, or invented endpoints/fields
 - [ ] Terminology and capitalization match the style guide
+- [ ] Headings (H2/H3) use sentence case, not Title Case (see the Headings section of the style guide)
 
 ## Screenshots
 
