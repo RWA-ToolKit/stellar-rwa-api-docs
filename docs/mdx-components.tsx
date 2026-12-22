@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CalloutBox } from "@/components/CalloutBox";
 import { BreakingChangeCallout } from "@/components/BreakingChangeCallout";
 import { CodeBlock } from "@/components/CodeBlock";
+import { CopyContractId } from "@/components/CopyContractId";
 import { ApiEndpoint } from "@/components/ApiEndpoint";
 import { ErrorCodeTable } from "@/components/ErrorCodeTable";
 import { createHeading } from "@/components/HeadingAnchor";
@@ -65,6 +66,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     CalloutBox,
     BreakingChangeCallout,
     CodeBlock,
+    CopyContractId,
     ApiEndpoint,
     ErrorCodeTable,
     LastReviewed,

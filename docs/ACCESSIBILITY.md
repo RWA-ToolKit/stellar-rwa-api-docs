@@ -100,7 +100,7 @@ This document records the findings, evaluation methodology, and remediations per
 
 ## Color contrast audit (WCAG 2.2 AA)
 
-Issue #708. Audits the color tokens in `tailwind.config.ts` and `app/globals.css` against the text/background pairs actually used in `components/`, `app/` and `mdx-components.tsx`.
+Issue #708. Audits the color tokens in `app/globals.css` (`@theme`) against the text/background pairs actually used in `components/`, `app/` and `mdx-components.tsx`.
 
 - **Themes**: the site is dark-only (`<html class="dark">`, `color-scheme: dark`, no light palette), so only the dark theme is audited.
 - **Method**: WCAG relative-luminance formula. Translucent backgrounds (e.g. `bg-sky-500/[0.06]`) and translucent text (e.g. `text-base-200/70`) are alpha-composited over the page background `base-950` (`#08090c`) before the ratio is computed. Where a surface is nested (e.g. an ApiEndpoint badge on the `white/[0.03]` card), the layers are composited in order.
@@ -165,4 +165,4 @@ These need component (`.tsx`) changes, so they were left out of this token-only 
    - `components/ErrorCodeTable.tsx`: `bg-brand-900/20`, `border-base-400`
    - `app/docs/api/DocHeader.tsx`: shadcn-style `text-muted-foreground`, `text-foreground`, `border-border`
 
-   Either add the tokens to `tailwind.config.ts` (and re-audit them; for example `brand-200` `#a7f3d0` on `brand-900/30` composited over `base-950`) or change the components to use existing tokens.
+   Either add the tokens to the `@theme` block in `app/globals.css` (and re-audit them; for example `brand-200` `#a7f3d0` on `brand-900/30` composited over `base-950`) or change the components to use existing tokens.

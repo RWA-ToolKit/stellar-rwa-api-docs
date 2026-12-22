@@ -136,7 +136,7 @@ mod tests {
     fn test_router() -> Router {
         let state = AppState::for_test_empty();
         Router::new()
-            .route("/assets/:id", get(super::detail))
+            .route("/assets/{id}", get(super::detail))
             .with_state(state)
     }
 
@@ -309,7 +309,7 @@ mod tests {
         let asset = stub_asset(1, "real_estate", true);
         let state = AppState::with_assets(vec![asset]);
         let app = Router::new()
-            .route("/assets/:id", get(super::detail))
+            .route("/assets/{id}", get(super::detail))
             .with_state(state);
 
         let response = app
@@ -424,7 +424,7 @@ mod tests {
             ..Snapshot::default()
         });
         let app = Router::new()
-            .route("/assets/:id", get(super::detail))
+            .route("/assets/{id}", get(super::detail))
             .with_state(state);
 
         let response = app
@@ -497,7 +497,7 @@ mod tests {
 
         let state = test_support::state_with(Snapshot::default());
         let app = Router::new()
-            .route("/assets/:id", get(super::detail))
+            .route("/assets/{id}", get(super::detail))
             .with_state(state);
 
         let response = app
@@ -536,7 +536,7 @@ mod tests {
 
         let state = test_support::state_with(Snapshot::default());
         let app = Router::new()
-            .route("/assets/:id", get(super::detail))
+            .route("/assets/{id}", get(super::detail))
             .with_state(state);
 
         let uri = format!("/assets/{}", u64::MAX);

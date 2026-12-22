@@ -33,8 +33,20 @@ Example:
 
 ## [Unreleased]
 
+### Added
+
+- `GET /v1/events` endpoint for querying indexed on-chain events
+  (`api/src/routes/events.rs`); documented in the API reference.
+- `GET /holders/:address/position` endpoint returning a holder's position
+  details (`api/src/routes/holder_position.rs`); documented in the API
+  reference.
+- `GET /assets/:id/distributions/:did` endpoint for retrieving a single
+  distribution by ID; documented in the API reference.
+
 ### Changed
 
+- Bumped `stellar-strkey` from `0.0.13` to `0.0.18`, the address (G… and C…)
+  decoding crate used for validation (#935).
 - Folded the historical `BATCH_90_API_ENHANCEMENTS.md` scratch notes into this
   changelog and removed the root-level file; its content is preserved below
   under "Historical notes" (#745).

@@ -1,0 +1,73 @@
+name: Release
+
+# Runs when a release tag is pushed (RELEASING.md step 5).
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+  id-token: write # npm provenance
+
+jobs:
+  openapi-snapshot:
+    # #924: the tag must ship a frozen copy of the spec it was cut from.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Snapshot exists for this tag
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          dir="docs/public/openapi/v${version}"
+          for f in openapi-v1.yaml openapi.json; do
+            test -f "$dir/$f" || {
+              echo "::error::$dir/$f is missing. Run 'node docs/scripts/snapshot-openapi.mjs' before tagging (RELEASING.md)."
+              exit 1
+            }
+          done
+          grep -q "\"version\": \"${version}\"" docs/public/openapi/index.json || {
+            echo "::error::docs/public/openapi/index.json does not list ${version}."
+            exit 1
+          }
+          # The snapshot must match the live spec at the tagged commit.
+          cmp "$dir/openapi-v1.yaml" docs/public/openapi-v1.yaml
+          cmp "$dir/openapi.json" docs/public/openapi.json
+      - name: Attach the specs to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes "See CHANGELOG.md."
+          cp "docs/public/openapi/v${version}/openapi-v1.yaml" "openapi-v1-${version}.yaml"
+          cp "docs/public/openapi/v${version}/openapi.json" "openapi-${version}.json"
+          gh release upload "$GITHUB_REF_NAME" "openapi-v1-${version}.yaml" "openapi-${version}.json" --clobber
+
+  api-types:
+    # #925: publish @rwa-toolkit/api-types at the tagged version. Skipped until
+    # a maintainer adds the NPM_TOKEN repository secret.
+    needs: openapi-snapshot
+    runs-on: ubuntu-latest
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: https://registry.npmjs.org
+      - name: Types match the tagged spec
+        working-directory: packages/api-types
+        run: |
+          npx --yes openapi-typescript@7.13.0 ../../docs/public/openapi-v1.yaml -o index.d.ts
+          git diff --exit-code -- index.d.ts
+      - name: Set the package version from the tag
+        working-directory: packages/api-types
+        run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
+      - name: Publish
+        if: env.NODE_AUTH_TOKEN != ''
+        working-directory: packages/api-types
+        run: npm publish --provenance --access public
+      - name: Explain a skipped publish
+        if: env.NODE_AUTH_TOKEN == ''
+        run: echo "::notice::NPM_TOKEN is not set, so @rwa-toolkit/api-types was not published."

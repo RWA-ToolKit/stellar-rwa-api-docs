@@ -1,3 +1,11 @@
+/**
+ * The DOCS SITE's own version constants and staleness comparison.
+ *
+ * Not to be confused with `docs/lib/apiVersion.ts`, which only validates and
+ * falls back a *raw* API-reported version string — it does not store or own
+ * either of the constants below. This file is the source of truth for both.
+ */
+
 /** Version these docs describe (bumped when contract interfaces/error codes change). */
 export const DOCS_VERSION = process.env.NEXT_PUBLIC_API_VERSION || "v1.0.0";
 

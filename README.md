@@ -1,5 +1,7 @@
 # Stellar RWA — API + Docs
 
+[![Testnet integration](https://github.com/RWA-ToolKit/stellar-rwa-api-docs/actions/workflows/api.yml/badge.svg?event=schedule)](https://github.com/RWA-ToolKit/stellar-rwa-api-docs/actions/workflows/api.yml?query=event%3Aschedule)
+
 A combined repository with two projects for the **Stellar RWA Toolkit**:
 
 - **`api/`** — a Rust/Axum REST API that indexes all tokenized real-world asset
@@ -25,18 +27,18 @@ Both projects here are built entirely around Soroban smart contracts.
   transfer gate (cross-contract `is_allowed` checks), jurisdiction rules, and KYC
   expiry.
 
-### Network & deployed contracts (Testnet)
+### Network & deployed contracts (testnet)
 
 Network passphrase: `Test SDF Network ; September 2015` · RPC:
 `https://soroban-testnet.stellar.org`
 
-> The Testnet passphrase must be quoted **byte-identically** everywhere it
+> The testnet passphrase must be quoted **byte-identically** everywhere it
 > appears — `Test SDF Network ; September 2015` (note the space before and after
 > the semicolon). A single mismatched character causes signature verification to
 > fail. When in doubt, copy it from this line.
 
 > The contract ids below are the single source of truth for the deployed
-> Testnet contracts. The getting-started page
+> testnet contracts. The getting-started page
 > (`docs/app/docs/getting-started/page.mdx`) must reference the same ids — keep
 > both lists in sync when redeploying.
 
@@ -85,7 +87,7 @@ snapshot, and holds no keys — it never signs or submits transactions.
 
 ```bash
 cd api
-cp .env.example .env      # Testnet defaults are pre-filled
+cp .env.example .env      # testnet defaults are pre-filled
 cargo run                 # listens on 0.0.0.0:8080
 ```
 
@@ -93,6 +95,15 @@ cargo run                 # listens on 0.0.0.0:8080
 curl http://localhost:8080/stats
 curl http://localhost:8080/assets
 ```
+
+### Testnet health
+
+The badge at the top of this README is the daily `testnet-integration` job in
+[`.github/workflows/api.yml`](.github/workflows/api.yml), which runs the API's
+integration tests against the live Soroban testnet RPC. Red means the most
+recent scheduled run failed: check [its runs](https://github.com/RWA-ToolKit/stellar-rwa-api-docs/actions/workflows/api.yml?query=event%3Aschedule) and the job summary,
+which says whether the failure is a one-off blip or persistent drift, before
+debugging your own integration.
 
 ### Tech stack
 
@@ -125,6 +136,7 @@ values are inlined at **build time**, so when self-hosting set them before
 | `NEXT_PUBLIC_API_VERSION` | `v1.0.0` | API version these docs describe; shown in the version banner. | `docs/lib/version.ts` |
 | `NEXT_PUBLIC_CONTRACT_VERSION` | value of `NEXT_PUBLIC_API_VERSION` | Version currently deployed. If newer than `NEXT_PUBLIC_API_VERSION`, a "docs may be out of date" banner is shown; unset or not a `vX.Y.Z` string hides it. | `docs/lib/version.ts`, `docs/lib/apiVersion.ts` |
 | `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8080` | Base URL of your deployed API, referenced by the code samples on the API/integration pages for readers to copy. The site itself makes no API calls with it. | `docs/app/docs/**/page.mdx` (samples) |
+| `NEXT_PUBLIC_API_STATUS` | unset (banner hidden) | Last known testnet API health: `operational`, `degraded` or `outage`. `degraded`/`outage` shows a site-wide "API Status" banner on docs pages; anything else hides it. Build-time only, so it reflects the value at build, not live status. | `docs/lib/apiStatus.ts`, `docs/components/ApiStatusBanner.tsx` |
 | `API_BASE_URL` | unset (script prints nothing) | Used only by `docs/scripts/fetch-api-version.mjs`, which prints the `release` from `GET <API_BASE_URL>/version` so it can feed `NEXT_PUBLIC_CONTRACT_VERSION`: `NEXT_PUBLIC_CONTRACT_VERSION=$(API_BASE_URL=https://host node scripts/fetch-api-version.mjs) npm run build`. | `docs/scripts/fetch-api-version.mjs` |
 
 `NODE_ENV` is set by Next.js itself (not by you); in `production` it enables
@@ -144,7 +156,7 @@ project like this:
 | Install Command | `npm install` | Set in `docs/vercel.json` |
 | Build Command | `next build` | Set in `docs/vercel.json` (same as `npm run build`) |
 | Output Directory | leave default (`.next`) | Handled by the Next.js preset; not overridden |
-| Node.js Version | 20.x | Matches CI (`.github/workflows/docs.yml`); the repo has no `.nvmrc` or `engines` field, so set it in Project Settings |
+| Node.js Version | 20.x | Matches CI (`.github/workflows/docs.yml`) and the `docs/.nvmrc` / `engines` field in `docs/package.json`; still set it in Project Settings |
 
 `docs/vercel.json` is only read when the Root Directory is `docs`, so the
 install/build overrides above do not apply to a root-level project.

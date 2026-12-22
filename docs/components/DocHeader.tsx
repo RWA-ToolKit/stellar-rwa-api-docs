@@ -5,20 +5,10 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Sidebar } from "./Sidebar";
 import { DEFAULT_LOCALE, formatDate } from "@/lib/formatDate";
+import { editUrlForPath } from "@/lib/editUrl";
 
 const CONTRACTS_REPO = "https://github.com/your-org/stellar-rwa-contracts";
 const WEB_REPO = "https://github.com/your-org/stellar-rwa-web";
-const DOCS_REPO = "https://github.com/your-org/stellar-rwa-web";
-
-/**
- * Build the GitHub edit URL for the current docs page. Docs routes map to
- * source files under `docs/app`, so `/docs/getting-started` becomes
- * `docs/app/docs/getting-started/page.tsx`.
- */
-function editUrlForPath(pathname: string | null): string {
-  const clean = (pathname ?? "/docs").replace(/\/+$/, "") || "/docs";
-  return `${DOCS_REPO}/edit/main/docs/app${clean}/page.tsx`;
-}
 
 /** Top navigation bar with a mobile-only slide-in sidebar drawer. */
 export function DocHeader() {

@@ -64,7 +64,7 @@ pub fn estimated_ledger_lag() -> Option<i64> {
 }
 
 /// Maximum tolerated time since the last successful poll before the indexer
-/// is reported unhealthy. Defaults to three poll intervals.
+/// is reported degraded. Defaults to three poll intervals.
 pub fn max_poll_age(poll_interval: Duration) -> i64 {
     std::env::var(MAX_POLL_AGE_ENV)
         .ok()

@@ -43,6 +43,29 @@ ignored.
 curl "$API_BASE_URL/v1/assets?asset_type=real_estate&sort=valuation&order=asc"
 ```
 
+## Pagination and snapshot refreshes
+
+Pagination is offset-based. There are no cursor tokens, so nothing expires and
+no pagination state is kept on the server between requests.
+
+- Each request is answered from the snapshot that is current when the request
+  arrives. A single response is internally consistent: it never mixes two
+  snapshots.
+- The indexer swaps in a new snapshot roughly every 10 seconds, and consecutive
+  requests can be served from different snapshots. The API does not pin a
+  client to one snapshot across requests.
+- A refresh between page requests can shift results. An asset added, removed or
+  re-valued between two page fetches can make a later page skip an asset you have
+  not seen or repeat one you already have. Ordering is also not guaranteed to be
+  stable across refreshes, including when `sort=valuation` ties.
+
+Each snapshot-backed response carries an `ETag` derived from the indexed ledger
+(for example `"ledger-1234567"`). Two responses with the same `ETag` came from
+the same snapshot. To take a consistent listing across several pages, fetch the
+pages, compare the `ETag` of each response, and restart from `offset=0` if the
+`ETag` changes partway through. See [Rate Limits & Caching](/docs/api/rate-limits)
+for conditional requests.
+
 ## Errors
 
 Invalid or unknown parameters return `400` with the shared error body. The body
@@ -84,8 +107,26 @@ response to just the fields you need. Filtering and sorting still apply to the
 full record set before the projection is applied.
 
 ```bash
-curl "$API_BASE_URL/v1/assets?asset_type=real_estate&sort=valuation&order=asc&fields=id,symbol,valuation_usd"
+curl "$API_BASE_URL/v1/assets?asset_type=real_estate&sort=valuation&order=asc&fields=id,symbol,asset_type,active,valuation_usd"
 ```
+
+```json
+[
+  {
+    "id": 1,
+    "symbol": "MLOFT",
+    "asset_type": "real_estate",
+    "active": true,
+    "valuation_usd": 5000000.0
+  }
+]
+```
+
+The filter parameters use the same names and values as the asset fields they
+match: `?asset_type=real_estate` keeps items whose `asset_type` is
+`"real_estate"`, and `?active=true` keeps items whose `active` is `true`. The
+item shape is the asset object documented on [API · Assets](/docs/api/assets);
+every field name above appears there with the same type.
 
 An unknown field name returns `400` with a body of the form:
 
@@ -95,6 +136,14 @@ An unknown field name returns `400` with a body of the form:
 
 See [API · Field Selection](/docs/api/field-selection) for the full list of
 selectable fields and projection rules.
+
+## Performance
+
+Responses are served from the in-memory snapshot the indexer refreshes every 10 seconds (`RWA_POLL_INTERVAL_SECS`), so a request never waits on Soroban RPC. Expect sub-millisecond handler time; network latency to the service dominates.
+
+Filtering and sorting run over the in-memory asset list on each request. Use `limit` (max 100) and `?fields=` to keep payloads small.
+
+**Cold start:** until the first poll finishes, the snapshot is empty. `GET /health/ready` returns 503 with `"reason": "no-snapshot-yet"` during that window, so gate traffic on it.
 
 ## What to read next
 
