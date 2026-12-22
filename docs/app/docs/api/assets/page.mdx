@@ -17,11 +17,11 @@ Returns an array of asset objects.
 
 | Name | Type | Notes |
 |------|------|-------|
-| `asset_type` | string | Filter by class: `real_estate`, `invoice`, `commodity` |
-| `active` | boolean | Filter by active status |
+| `asset_type` | string | Keep assets whose `asset_type` field equals this value exactly (e.g. `real_estate`, `invoice`, `commodity`) |
+| `active` | boolean | Keep assets whose `active` field equals this value (`true` or `false`) |
 
 ```bash
-curl "http://localhost:8080/assets?asset_type=real_estate&active=true"
+curl "http://localhost:8080/v1/assets?asset_type=real_estate&active=true"
 ```
 
 **Response schema** (per asset):
@@ -33,22 +33,25 @@ curl "http://localhost:8080/assets?asset_type=real_estate&active=true"
 | `issuer` | string | Issuer account |
 | `name` | string | |
 | `symbol` | string | |
-| `asset_type` | string | `real_estate` \| `invoice` \| `commodity` |
+| `asset_type` | string | Asset class, e.g. `real_estate`, `invoice`, `commodity`. Same name and value as the `?asset_type` filter |
 | `description` | string | |
 | `valuation_cents` | string | USD cents (`i128`) |
 | `valuation_usd` | number | Dollars, convenience |
 | `decimals` | number | |
 | `total_supply` | string | Base units (`i128`) |
 | `holders` | number | Addresses with a positive balance |
-| `active` | boolean | |
+| `active` | boolean | Same name and value as the `?active` filter |
 | `paused` | boolean | |
 | `compliance_contract` | string | Gate for this asset |
 | `created_at_ledger` | number | |
+| `indexed_at_ledger` | number | Ledger at which this asset was last indexed |
+| `dividends_indexed_at_ledger` | number \| null | Ledger at which its dividends were last read from the chain; `null` before the first successful read |
+| `index_error` | string \| null | Set when the latest per-asset index attempt failed; otherwise `null` |
 
 **Example**
 
 ```bash
-curl http://localhost:8080/assets
+curl http://localhost:8080/v1/assets
 ```
 
 ```json
@@ -69,7 +72,10 @@ curl http://localhost:8080/assets
     "active": true,
     "paused": false,
     "compliance_contract": "CBUERYDM7DXTZLLKDBRJKUBPFJ7M4OSUN4T7XKUARU345RLXNAIQD2IU",
-    "created_at_ledger": 3502885
+    "created_at_ledger": 3502885,
+    "indexed_at_ledger": 3514152,
+    "dividends_indexed_at_ledger": 3514140,
+    "index_error": null
   }
 ]
 ```
@@ -87,7 +93,7 @@ curl http://localhost:8080/assets
 **Example**
 
 ```bash
-curl http://localhost:8080/assets/1
+curl http://localhost:8080/v1/assets/1
 ```
 
 Returns a single asset object with the schema above.
@@ -100,6 +106,28 @@ Returns a single asset object with the schema above.
 
 Returned with status `404` when no asset has the given id. A non-numeric id
 (`/assets/abc`) is rejected with `400` by the router.
+
+**TypeScript example**
+
+```ts
+const API_BASE_URL = process.env.API_BASE_URL ?? "http://localhost:8080";
+
+interface ApiError {
+  error: string; // stable code: branch on this
+  message: string; // human-readable: do not parse
+  request_id: string; // matches the X-Request-Id header
+}
+
+async function fetchAsset(id: number): Promise<unknown> {
+  const res = await fetch(`${API_BASE_URL}/assets/${id}`);
+  if (!res.ok) {
+    const err = (await res.json().catch(() => null)) as ApiError | null;
+    if (err?.error === "not_found") throw new Error(`No asset with id ${id}`);
+    throw new Error(`${err?.error ?? res.status}: ${err?.message ?? res.statusText}`);
+  }
+  return res.json();
+}
+```
 
 <CalloutBox variant="tip">
 `total_supply` and `valuation_cents` are strings. In JavaScript, parse them with
@@ -128,7 +156,7 @@ use serde_json::Value;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let resp = reqwest::get("http://localhost:8080/assets/1").await?;
+    let resp = reqwest::get("http://localhost:8080/v1/assets/1").await?;
     if !resp.status().is_success() {
         let err: Value = resp.json().await?;
         let code = err["error"].as_str().unwrap_or("error");
@@ -153,3 +181,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 ```
+
+## Performance
+
+Responses are served from the in-memory snapshot the indexer refreshes every 10 seconds (`RWA_POLL_INTERVAL_SECS`), so a request never waits on Soroban RPC. Expect sub-millisecond handler time; network latency to the service dominates.
+
+List cost grows with the number of assets returned; use `?fields=` to trim large responses.
+
+**Cold start:** until the first poll finishes, the snapshot is empty. `GET /health/ready` returns 503 with `"reason": "no-snapshot-yet"` during that window, so gate traffic on it.

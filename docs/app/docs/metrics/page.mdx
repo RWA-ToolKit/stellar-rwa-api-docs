@@ -28,6 +28,42 @@ follow Prometheus conventions: `rwa_indexer_` prefix, base units in the suffix
 
 Suggested alert: `rwa_indexer_last_success_age_seconds > 60`.
 
+## Example PromQL queries
+
+Copy these into Grafana or `promtool` to answer common operational questions.
+
+**Refresh latency (p95, 5-minute window)**
+
+```promql
+histogram_quantile(0.95, sum by (le) (rate(rwa_indexer_refresh_duration_seconds_bucket[5m])))
+```
+
+**Refresh error rate (failures as a fraction of all refresh cycles)**
+
+```promql
+sum(rate(rwa_indexer_refresh_total{outcome="failure"}[5m]))
+  / sum(rate(rwa_indexer_refresh_total[5m]))
+```
+
+**Indexer staleness (seconds since the last successful refresh)**
+
+```promql
+rwa_indexer_last_success_age_seconds
+```
+
+`rwa_indexer_last_success_age_seconds` is computed at scrape time, so it is
+absent until the first successful refresh completes. Treat "no data" as stale
+rather than healthy.
+
+## Grafana panel suggestions
+
+- **Staleness (stat panel)** — query
+  `rwa_indexer_last_success_age_seconds`, unit `s`, with thresholds at 60
+  (warning) and 300 (critical) to match the suggested alert above.
+- **Refresh latency (time series panel)** — query
+  `histogram_quantile(0.95, sum by (le) (rate(rwa_indexer_refresh_duration_seconds_bucket[5m])))`,
+  unit `s`, legend `p95 refresh duration`.
+
 ## What to read next
 
 - [API · Health & Indexer Lag](/docs/api/health) — the HTTP health endpoint and staleness headers.

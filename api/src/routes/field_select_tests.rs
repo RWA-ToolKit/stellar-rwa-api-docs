@@ -46,7 +46,7 @@ fn app() -> Router {
     let state = state_with(Snapshot { assets: vec![asset(1), asset(2)], ..Default::default() });
     Router::new()
         .route("/assets", get(super::assets_query::list))
-        .route("/assets/:id", get(super::assets::detail))
+        .route("/assets/{id}", get(super::assets::detail))
         .route("/field_select", get(super::field_select::handler))
         .layer(middleware::from_fn(field_select))
         .with_state(state)

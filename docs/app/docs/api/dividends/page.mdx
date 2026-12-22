@@ -73,10 +73,18 @@ interface Distribution {
   created_at_ledger: number;
 }
 
+interface ApiError {
+  error: string; // stable code: branch on this
+  message: string; // human-readable: do not parse
+  request_id: string; // matches the X-Request-Id header
+}
+
 async function fetchDividends(assetId: number): Promise<Distribution[]> {
   const res = await fetch(`${API_BASE_URL}/assets/${assetId}/dividends`);
   if (!res.ok) {
-    throw new Error(`Dividends request failed: ${res.status} ${res.statusText}`);
+    const err = (await res.json().catch(() => null)) as ApiError | null;
+    if (err?.error === "not_found") throw new Error(`No asset with id ${assetId}`);
+    throw new Error(`${err?.error ?? res.status}: ${err?.message ?? res.statusText}`);
   }
   return res.json();
 }
@@ -96,3 +104,11 @@ Returns `404` with `{ "error": "not_found", … }` when the asset id is unknown.
 asset token's. Classic Stellar assets (SACs) use 7 decimals, so `100000000000`
 above is `10,000.0` units of the payment token.
 </CalloutBox>
+
+## Performance
+
+Distributions come from a per-asset cache refreshed at most once every 60 seconds (`RWA_DIVIDEND_CACHE_TTL_SECS`), on top of the 10 second poll. A new distribution can take up to TTL + poll interval to appear. Compare `dividends_indexed_at_ledger` with `indexed_at_ledger` to tell when you are reading cached data.
+
+Requests themselves read memory only and never call Soroban RPC.
+
+**Cold start:** until the first poll finishes, the snapshot is empty. `GET /health/ready` returns 503 with `"reason": "no-snapshot-yet"` during that window, so gate traffic on it.

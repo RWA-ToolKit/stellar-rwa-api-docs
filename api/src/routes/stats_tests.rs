@@ -207,6 +207,52 @@ async fn empty_snapshot_formats_correctly() {
     assert!(body["last_updated"].is_null());
 }
 
+/// A fresh deployment with no indexed assets: the indexer still builds the
+/// stats block, and its TVL is `"0"` (not empty) with no null numeric fields.
+#[tokio::test]
+async fn zero_active_assets_fresh_deployment_returns_well_formed_zeros() {
+    let fresh_state = state_with(Snapshot {
+        stats: Stats {
+            total_assets: 0,
+            active_assets: 0,
+            tvl_cents: "0".to_string(),
+            tvl_usd: 0.0,
+            total_holders: 0,
+            total_distributions: 0,
+            last_indexed_ledger: 0,
+            last_updated: Some("2024-01-15T12:00:00Z".to_string()),
+        },
+        ..Snapshot::default()
+    });
+    let app = Router::new()
+        .route("/stats", get(stats_get))
+        .layer(middleware::from_fn(field_select))
+        .with_state(fresh_state);
+
+    let mut request = Request::builder().uri("/stats").body(Body::empty()).unwrap();
+    request
+        .extensions_mut()
+        .insert(ConnectInfo(SocketAddr::from(([127, 0, 0, 1], 54321))));
+
+    let response = app.oneshot(request).await.unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+
+    let bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+    let body: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+
+    assert_eq!(body["total_assets"], 0);
+    assert_eq!(body["active_assets"], 0);
+    assert_eq!(body["tvl_cents"], "0");
+    assert_eq!(body["tvl_usd"], 0.0);
+    assert_eq!(body["total_holders"], 0);
+    assert_eq!(body["total_distributions"], 0);
+    assert_eq!(body["last_indexed_ledger"], 0);
+    assert_eq!(body["last_updated"], "2024-01-15T12:00:00Z");
+    for (key, value) in body.as_object().unwrap() {
+        assert!(!value.is_null(), "field `{key}` must not be null");
+    }
+}
+
 #[tokio::test]
 async fn empty_snapshot_with_field_selection() {
     let empty_state = state_with(Snapshot::default());

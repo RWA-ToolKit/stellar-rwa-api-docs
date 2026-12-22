@@ -104,6 +104,29 @@ The `:address` path segment is **not** validated. A malformed or non-Stellar add
 returns `200` with an empty position. It never returns `400` or `404` (see
 [Zero-balance addresses](#zero-balance-addresses)).
 
+```ts
+const API_BASE_URL = process.env.API_BASE_URL ?? "http://localhost:8080";
+
+interface ApiError {
+  error: string; // stable code: branch on this
+  message: string; // human-readable: do not parse
+  request_id: string; // matches the X-Request-Id header
+}
+
+async function fetchPosition(address: string): Promise<unknown> {
+  const res = await fetch(`${API_BASE_URL}/v1/holders/${address}/position`);
+  if (!res.ok) {
+    const err = (await res.json().catch(() => null)) as ApiError | null;
+    if (err?.error === "too_many_requests") {
+      const waitS = Math.max(1, Number(res.headers.get("Retry-After") ?? 1));
+      throw new Error(`Rate limited: retry after ${waitS}s`);
+    }
+    throw new Error(`${err?.error ?? res.status}: ${err?.message ?? res.statusText}`);
+  }
+  return res.json();
+}
+```
+
 ## Zero-balance addresses
 
 This endpoint **never returns `404`** for an address. Any address with no positive
@@ -203,6 +226,14 @@ const displayClaimable = Number(rawClaimable) / (10 ** paymentDecimals);
 // => 0.0000200 USDC
 ```
 </CalloutBox>
+
+## Performance
+
+Responses are served from the in-memory snapshot the indexer refreshes every 10 seconds (`RWA_POLL_INTERVAL_SECS`), so a request never waits on Soroban RPC. Expect sub-millisecond handler time; network latency to the service dominates.
+
+Per-address lookups scan each asset's holder list in the snapshot, so cost grows with the number of indexed assets, not with traffic.
+
+**Cold start:** until the first poll finishes, the snapshot is empty. `GET /health/ready` returns 503 with `"reason": "no-snapshot-yet"` during that window, so gate traffic on it.
 
 ## What to read next
 

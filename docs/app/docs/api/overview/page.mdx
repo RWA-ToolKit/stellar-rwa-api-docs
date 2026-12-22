@@ -11,6 +11,25 @@ tokio) and holds no keys — it never signs or submits transactions.
 
 Base URL (local): `http://localhost:8080`
 
+## Read-only guarantees
+
+This API only observes. The table compares what it can and cannot do with a
+typical write-capable Web3 API.
+
+| Capability | This API | Typical write-capable Web3 API |
+|------------|----------|--------------------------------|
+| Read on-chain state (assets, holders, dividends) | Yes, via Soroban RPC simulation | Yes |
+| Hold private keys or signing keys | No | Often |
+| Sign transactions | No | Yes |
+| Submit transactions to the network | No | Yes |
+| Move or custody funds | No | Often |
+| Change contract state on a user's behalf | No | Yes |
+| Accept write methods (`POST`, `PUT`, `DELETE`) | No, returns `405` | Yes |
+| Require a wallet or API key for data reads | No, all data endpoints are public | Often |
+
+The only protected route is `GET /metrics`, a bearer-token Prometheus scrape
+endpoint for operators. It exposes no asset data.
+
 ## How indexing works
 
 A background task polls **Soroban RPC** every 10 seconds. On each tick it reads the
