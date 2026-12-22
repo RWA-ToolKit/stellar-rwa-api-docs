@@ -165,6 +165,51 @@ Found a problem with the API? Open an issue with:
 
 We'll pick it up from there.
 
+## Commit messages and the changelog
+
+`CHANGELOG.md` is **generated** from commit history by
+[git-cliff](https://git-cliff.org/), configured in `cliff.toml`. The release
+maintainer runs it when cutting a version (see [RELEASING.md](./RELEASING.md)).
+Your commit messages are therefore the changelog source, so write them as
+[Conventional Commits](https://www.conventionalcommits.org/):
+
+```
+<type>(<optional scope>)<optional !>: <short summary>
+
+<optional body>
+```
+
+For example: `docs(getting-started): clarify API key setup`.
+
+Use one of these types, which determines the section your commit appears under:
+
+| Type | Changelog section |
+|---|---|
+| `feat` | Features |
+| `fix` | Bug Fixes |
+| `perf` | Performance |
+| `refactor` | Refactoring |
+| `docs` | Documentation |
+| `test` | Testing |
+| `build` | Build System |
+| `ci` | Continuous Integration |
+| `chore` | Chores |
+| `style` | Styling |
+| `revert` | Reverts |
+
+Since contributions are limited to `docs/`, `docs:` will be the type you use
+most often. A commit whose message is not in Conventional Commits form is not
+dropped; git-cliff files it under "Other", but it will read poorly in the
+release notes, so please follow the convention.
+
+Breaking changes must be flagged with a `!` after the type or scope
+(e.g. `feat!: ...`) or with a `BREAKING CHANGE:` footer in the commit body.
+
+**Do not hand-edit `CHANGELOG.md` to describe your change.** Hand edits are not
+part of the generated output, and they can be overwritten or drift from the
+release notes when the maintainer regenerates the changelog. Put the
+information in your commit message and PR description instead.
+
 ## Releasing (maintainers only)
 
 The api crate is versioned from `api/Cargo.toml`, and the `/` endpoint surfaces
