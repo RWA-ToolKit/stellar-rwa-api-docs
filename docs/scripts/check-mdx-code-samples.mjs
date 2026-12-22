@@ -6,6 +6,9 @@
  * with `sh -n` / `bash -n`, `python` samples with `ast.parse`, and `go`
  * samples with `gofmt -e`.
  *
+ * Every fenced block must carry a language annotation. A bare ``` fence is
+ * reported as an error; use ```text for plain output with no language.
+ *
  * This is a static check, not an execution check: it does not run any
  * sample's side effects (network calls, filesystem access, etc). It also does
  * not cover `rust` or other languages (Rust snippets are covered separately by
@@ -73,17 +76,21 @@ function findMdxFiles(dir) {
   return out;
 }
 
-function extractSamples(mdxFiles) {
+function extractSamples(mdxFiles, unlabeled) {
   const samples = [];
   for (const file of mdxFiles) {
     const content = readFileSync(file, "utf8");
     let match;
     while ((match = FENCE_RE.exec(content)) !== null) {
       const [, rawLang, code] = match;
-      const lang = rawLang.toLowerCase();
-      if (!CHECKED_LANGS.has(lang)) continue;
       // 1-indexed line of the opening fence in the MDX file.
       const fenceLine = content.slice(0, match.index).split("\n").length;
+      if (rawLang === "") {
+        unlabeled.push({ file, fenceLine });
+        continue;
+      }
+      const lang = rawLang.toLowerCase();
+      if (!CHECKED_LANGS.has(lang)) continue;
       samples.push({ file, lang, code, fenceLine });
     }
   }
@@ -185,9 +192,10 @@ function checkTypeScriptSamples(samples, tmpDir) {
 
 function main() {
   const mdxFiles = findMdxFiles(DOCS_ROOT);
-  const samples = extractSamples(mdxFiles);
+  const unlabeled = [];
+  const samples = extractSamples(mdxFiles, unlabeled);
 
-  if (samples.length === 0) {
+  if (samples.length === 0 && unlabeled.length === 0) {
     console.log("No checked MDX code samples found.");
     return;
   }
@@ -197,7 +205,11 @@ function main() {
   const tmpDir = mkdtempSync(join(tmpdir(), "mdx-samples-"));
   try {
     const tsSamples = samples.filter((s) => TS_LANGS.has(s.lang) || JS_LANGS.has(s.lang));
-    const errors = [];
+    const errors = unlabeled.map(({ file, fenceLine }) => ({
+      sample: { file, lang: "none", fenceLine },
+      offset: 0,
+      message: "code fence has no language annotation; add one (use `text` for plain output)",
+    }));
 
     samples.forEach((sample, i) => {
       if (!sample.code.trim()) {

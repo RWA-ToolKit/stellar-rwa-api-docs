@@ -41,7 +41,7 @@ fn state() -> crate::indexer::AppState {
 
 fn app() -> Router {
     Router::new()
-        .route("/assets/:id/holders", get(holders_list))
+        .route("/assets/{id}/holders", get(holders_list))
         .layer(middleware::from_fn(field_select))
         .with_state(state())
 }

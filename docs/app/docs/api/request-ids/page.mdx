@@ -25,11 +25,36 @@ A value that fails either rule is **not rejected**. The request succeeds and the
 server generates a fresh id instead. Read the `X-Request-Id` response header to
 see which id was used rather than assuming your value was kept.
 
+Example: your id is reused.
+
+```http
+GET /assets/1 HTTP/1.1
+Host: localhost:8080
+X-Request-Id: checkout-20261221-a1
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+X-Request-Id: checkout-20261221-a1
+```
+
 ## Server-generated ids
 
 When you do not send a usable id, the server generates one: 16 lowercase hex
 characters (64 random bits), for example `9f0c2a51d4e7b803`. It is not a UUID
-and carries no meaning beyond identifying that request.
+and carries no meaning beyond identifying that request. This applies both when
+the header is omitted and when the value you sent is malformed (for example,
+`checkout 01!`, which contains a space and `!`).
+
+Example: no `X-Request-Id` sent, so the server generates one.
+
+```http
+GET /assets/1 HTTP/1.1
+Host: localhost:8080
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+X-Request-Id: 9f0c2a51d4e7b803
+```
 
 ## Retries
 

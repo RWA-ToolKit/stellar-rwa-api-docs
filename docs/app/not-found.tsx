@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Search } from "@/components/Search";
 
 export default function NotFound() {
   return (
@@ -6,10 +7,13 @@ export default function NotFound() {
       <p className="font-mono text-sm text-brand-400">404</p>
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-base-50">Page not found</h1>
       <p className="mt-3 text-base-200">
-        That documentation page doesn&apos;t exist. Try the getting-started guide or
-        browse the sidebar.
+        That documentation page doesn&apos;t exist. Try searching for it below, or use the
+        getting-started guide or the sidebar.
       </p>
-      <div className="mt-8 flex gap-3">
+      <div className="mt-6 w-full max-w-md text-left">
+        <Search />
+      </div>
+      <div className="mt-2 flex gap-3">
         <Link
           href="/"
           className="rounded-xl bg-brand-500 px-5 py-2.5 text-sm font-semibold text-base-950 hover:bg-brand-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"

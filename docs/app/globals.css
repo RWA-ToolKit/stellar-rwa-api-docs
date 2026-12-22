@@ -1,9 +1,58 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+/* Keep the v3 `darkMode: "class"` behaviour: `dark:` variants apply under `.dark`. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens (formerly tailwind.config.ts `theme.extend`). */
+@theme {
+  --color-base-50: #f6f8fb;
+  --color-base-100: #e5e7eb;
+  --color-base-200: #c7cbd4;
+  --color-base-300: #a5abba;
+  --color-base-600: #333a49;
+  --color-base-700: #232834;
+  --color-base-800: #171b24;
+  --color-base-850: #11141b;
+  --color-base-900: #0c0e13;
+  --color-base-950: #08090c;
+  --color-brand-300: #6ee7b7;
+  --color-brand-400: #34d399;
+  --color-brand-500: #10b981;
+  --color-brand-600: #059669;
+  --color-gold-300: #fcd34d;
+  --color-gold-400: #fbbf24;
+  --color-gold-500: #f59e0b;
+
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
 
 html {
   color-scheme: dark;
+}
+
+/* Code sample palette (#916). Code blocks read these tokens instead of fixed
+   colors, so they follow the same `dark` class on <html> that drives the rest
+   of the site (Tailwind `darkMode: "class"`). The site currently always sets
+   `dark`; the light values take over as soon as a theme toggle removes it. */
+:root {
+  --code-bg: #f6f8fa;
+  --code-fg: #1f2328;
+  --code-border: rgba(31, 35, 40, 0.15);
+  --code-header-border: rgba(31, 35, 40, 0.1);
+  --code-muted: #57606a;
+}
+.dark {
+  --code-bg: #0a0c11;
+  --code-fg: #e5e7eb;
+  --code-border: rgba(255, 255, 255, 0.1);
+  --code-header-border: rgba(255, 255, 255, 0.05);
+  --code-muted: #a5abba;
+}
+.code-surface {
+  background-color: var(--code-bg);
+  border-color: var(--code-border);
+  color: var(--code-fg);
 }
 
 body {
@@ -92,11 +141,15 @@ body {
 
 /* Fenced code blocks — scroll within their own container, never widen the page */
 .prose pre {
-  @apply overflow-x-auto rounded-xl border border-white/10 bg-[#0a0c11] p-4 text-sm leading-relaxed;
+  @apply overflow-x-auto rounded-xl border p-4 text-sm leading-relaxed;
+  background-color: var(--code-bg);
+  border-color: var(--code-border);
+  color: var(--code-fg);
   max-width: 100%;
 }
 .prose pre code {
-  @apply font-mono text-base-100;
+  @apply font-mono;
+  color: inherit;
   background: none;
   border: 0;
   padding: 0;

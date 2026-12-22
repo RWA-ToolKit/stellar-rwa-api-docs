@@ -23,6 +23,29 @@ Each refresh records:
 - `rwa_indexer_snapshot_clone_duration_seconds` - time of one full clone,
   which is the extra per-request cost of the current design.
 
+## Capacity planning
+
+No measured memory footprint is checked in yet. The `registry_scaling`
+benchmark reports clone and lookup latency, not bytes, so it cannot supply
+per-holder figures. Size a deployment from the live gauges instead:
+
+1. Read `rwa_indexer_snapshot_estimated_bytes`, `rwa_indexer_snapshot_assets`
+   and the total holder count (`stats.total_holders` in the stats response)
+   from a running indexer that tracks your target registry.
+2. Derive the per-holder cost from two readings that differ only in holder
+   count: `Δ estimated_bytes / Δ holders`. Use the same for per-asset cost
+   with asset count. Growth is linear in both, so a single pair of readings
+   is enough to extrapolate.
+3. Project the steady-state footprint as
+   `assets × bytes_per_asset + holders × bytes_per_holder`, then budget for
+   the per-request clone: each in-flight request holds its own full copy
+   until the current design is replaced, so peak snapshot memory is roughly
+   `snapshot × (1 + concurrent requests)`.
+
+Record the measured per-holder and per-asset figures alongside your
+deployment's container limit so the projection can be re-checked as the
+registry grows.
+
 ## Strategy
 
 1. Serve requests from a shared `Arc<Snapshot>` (the `ArcSwap` guard already

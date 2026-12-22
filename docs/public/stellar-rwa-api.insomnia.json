@@ -1,89 +1,318 @@
 {
   "_type": "export",
   "__export_format": 4,
-  "__export_date": "2026-11-19T00:00:00.000Z",
-  "__export_source": "stellar-rwa-api-docs",
+  "__export_source": "stellar-rwa-docs:build-api-collections",
   "resources": [
     {
-      "_id": "wrk_rwa",
+      "_id": "wrk_stellar_rwa",
       "_type": "workspace",
       "name": "Stellar RWA API",
-      "description": "Read-only REST API that indexes tokenized real-world asset activity on Stellar."
+      "description": "Generated from openapi-v1.yaml (spec version 1.0.0)."
     },
     {
-      "_id": "env_rwa_base",
+      "_id": "env_stellar_rwa_base",
       "_type": "environment",
-      "parentId": "wrk_rwa",
+      "parentId": "wrk_stellar_rwa",
       "name": "Base Environment",
-      "data": { "baseUrl": "http://localhost:8080", "assetId": "1" }
+      "data": {
+        "baseUrl": "http://localhost:8080"
+      }
     },
     {
-      "_id": "req_index",
-      "_type": "request",
-      "parentId": "wrk_rwa",
-      "name": "Index",
-      "method": "GET",
-      "url": "{{ _.baseUrl }}/"
+      "_id": "fld_service",
+      "_type": "request_group",
+      "parentId": "wrk_stellar_rwa",
+      "name": "Service"
     },
     {
-      "_id": "req_health",
+      "_id": "req_getIndex",
       "_type": "request",
-      "parentId": "wrk_rwa",
-      "name": "Health",
+      "parentId": "fld_service",
+      "name": "Self-describing API index",
+      "description": "",
       "method": "GET",
-      "url": "{{ _.baseUrl }}/health"
+      "url": "{{ _.baseUrl }}/",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": []
     },
     {
-      "_id": "req_stats",
+      "_id": "req_getVersion",
       "_type": "request",
-      "parentId": "wrk_rwa",
-      "name": "Platform Stats",
+      "parentId": "fld_service",
+      "name": "Crate version and release label",
+      "description": "",
       "method": "GET",
-      "url": "{{ _.baseUrl }}/stats"
+      "url": "{{ _.baseUrl }}/version",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": []
     },
     {
-      "_id": "req_assets_list",
+      "_id": "req_getHealth",
       "_type": "request",
-      "parentId": "wrk_rwa",
-      "name": "List Assets",
+      "parentId": "fld_service",
+      "name": "Liveness probe",
+      "description": "",
       "method": "GET",
-      "url": "{{ _.baseUrl }}/assets",
+      "url": "{{ _.baseUrl }}/health",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": []
+    },
+    {
+      "_id": "req_getMetrics",
+      "_type": "request",
+      "parentId": "fld_service",
+      "name": "Prometheus scrape endpoint",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/metrics",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": []
+    },
+    {
+      "_id": "fld_stats",
+      "_type": "request_group",
+      "parentId": "wrk_stellar_rwa",
+      "name": "Stats"
+    },
+    {
+      "_id": "req_getStats",
+      "_type": "request",
+      "parentId": "fld_stats",
+      "name": "Platform-wide statistics",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/stats",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": []
+    },
+    {
+      "_id": "fld_events",
+      "_type": "request_group",
+      "parentId": "wrk_stellar_rwa",
+      "name": "Events"
+    },
+    {
+      "_id": "req_listEvents",
+      "_type": "request",
+      "parentId": "fld_events",
+      "name": "List indexed events",
+      "description": "Returns the most recent contract events captured by the indexer, ordered newest-first. The indexer polls Soroban RPC getEvents every 10 seconds and retains up to 200 events in a bounded in-memory buffer. A failed RPC cycle carries the previous event list forward unchanged.\n",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/events",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
       "parameters": [
-        { "name": "asset_type", "value": "real_estate", "disabled": true },
-        { "name": "active", "value": "true", "disabled": true }
+        {
+          "name": "limit",
+          "value": "50",
+          "description": "Maximum number of events to return (default 50, max 200).",
+          "disabled": true
+        }
       ]
     },
     {
-      "_id": "req_asset_get",
-      "_type": "request",
-      "parentId": "wrk_rwa",
-      "name": "Get Asset by Id",
-      "method": "GET",
-      "url": "{{ _.baseUrl }}/assets/{{ _.assetId }}"
+      "_id": "fld_assets",
+      "_type": "request_group",
+      "parentId": "wrk_stellar_rwa",
+      "name": "Assets"
     },
     {
-      "_id": "req_asset_holders",
+      "_id": "req_listAssets",
       "_type": "request",
-      "parentId": "wrk_rwa",
-      "name": "Get Asset Holders",
+      "parentId": "fld_assets",
+      "name": "List assets",
+      "description": "",
       "method": "GET",
-      "url": "{{ _.baseUrl }}/assets/{{ _.assetId }}/holders"
+      "url": "{{ _.baseUrl }}/v1/assets",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": []
     },
     {
-      "_id": "req_asset_compliance",
+      "_id": "req_getAsset",
       "_type": "request",
-      "parentId": "wrk_rwa",
-      "name": "Get Asset Compliance Summary",
+      "parentId": "fld_assets",
+      "name": "Asset detail",
+      "description": "",
       "method": "GET",
-      "url": "{{ _.baseUrl }}/assets/{{ _.assetId }}/compliance"
+      "url": "{{ _.baseUrl }}/v1/assets/1",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": []
     },
     {
-      "_id": "req_asset_dividends",
+      "_id": "req_listAssetHolders",
       "_type": "request",
-      "parentId": "wrk_rwa",
-      "name": "Get Asset Dividends",
+      "parentId": "fld_assets",
+      "name": "Holders of an asset",
+      "description": "",
       "method": "GET",
-      "url": "{{ _.baseUrl }}/assets/{{ _.assetId }}/dividends"
+      "url": "{{ _.baseUrl }}/v1/assets/1/holders",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [
+        {
+          "name": "offset",
+          "value": "0",
+          "description": "Number of holders to skip (default 0).",
+          "disabled": true
+        },
+        {
+          "name": "limit",
+          "value": "50",
+          "description": "Maximum number of holders to return (default 50). Values above 100 are capped at 100.",
+          "disabled": true
+        }
+      ]
+    },
+    {
+      "_id": "req_getAssetCompliance",
+      "_type": "request",
+      "parentId": "fld_assets",
+      "name": "Compliance summary for an asset",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/assets/1/compliance",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": []
+    },
+    {
+      "_id": "req_listAssetDividends",
+      "_type": "request",
+      "parentId": "fld_assets",
+      "name": "Distributions for an asset",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/assets/1/dividends",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": []
+    },
+    {
+      "_id": "req_getDistribution",
+      "_type": "request",
+      "parentId": "fld_assets",
+      "name": "A single distribution",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/assets/1/distributions/1",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": []
+    },
+    {
+      "_id": "fld_holders",
+      "_type": "request_group",
+      "parentId": "wrk_stellar_rwa",
+      "name": "Holders"
+    },
+    {
+      "_id": "req_getHolder",
+      "_type": "request",
+      "parentId": "fld_holders",
+      "name": "Holdings for an address",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/holders/GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": []
+    },
+    {
+      "_id": "req_getHolderCompliance",
+      "_type": "request",
+      "parentId": "fld_holders",
+      "name": "Compliance status of a holder",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/holders/GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF/compliance",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": []
+    },
+    {
+      "_id": "fld_compliance",
+      "_type": "request_group",
+      "parentId": "wrk_stellar_rwa",
+      "name": "Compliance"
+    },
+    {
+      "_id": "req_getComplianceForAddress",
+      "_type": "request",
+      "parentId": "fld_compliance",
+      "name": "Compliance lookup for an address",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/v1/compliance/GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": []
     }
   ]
 }

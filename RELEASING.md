@@ -72,8 +72,18 @@ From a clean `main` checkout:
    design. Group related bullets, edit `**(BREAKING)**` markers, and pull in
    PR numbers from the GitHub UI as needed.
 
-4. **Commit the bump + new section:**
+4. **Freeze the OpenAPI spec** for this version (#924):
    ```sh
+   node docs/scripts/snapshot-openapi.mjs     # reads the version from api/Cargo.toml
+   ```
+   This copies `docs/public/openapi-v1.yaml` and `openapi.json` to
+   `docs/public/openapi/v<X>.<Y>.<Z>/` and adds the release to
+   `docs/public/openapi/index.json`. It refuses to overwrite an existing
+   snapshot. The `Release` workflow fails on a tag without one.
+
+   Commit the bump, the new section and the snapshot together:
+   ```sh
+   git add docs/public/openapi
    git commit -am 'chore(release): v<X>.<Y>.<Z>'
    ```
    The `cliff.toml` skip-rule on `^chore\(release\)` keeps this commit out of
@@ -98,6 +108,19 @@ From a clean `main` checkout:
    means `api/Cargo.toml` was bumped but the deployed build still has the old
    baked-in `CARGO_PKG_VERSION` — re-cut the tag, don't hand-edit the
    deployed host.
+
+## What the tag triggers
+
+Pushing the tag runs `.github/workflows/release.yml`:
+
+- **OpenAPI snapshot:** checks that `docs/public/openapi/v<X>.<Y>.<Z>/` exists and
+  matches the live spec at the tag, then attaches both files to the GitHub
+  Release (creating the release for the tag if there is none yet).
+- **`@rwa-toolkit/api-types`:** regenerates `packages/api-types/index.d.ts`,
+  fails if it differs from the committed file, sets the package version to the
+  tag and publishes it to npm with provenance. Publishing needs an `NPM_TOKEN`
+  repository secret with publish rights on the `@rwa-toolkit` scope; without it
+  the step is skipped with a notice.
 
 ## Optional: cut a GitHub Release
 
