@@ -25,7 +25,7 @@ normally, and `503` with `"status": "degraded"` when it has stalled.
 
 ## Threshold
 
-The indexer is reported unhealthy when the last successful poll is older than
+The indexer is reported degraded when the last successful poll is older than
 `max_age_seconds`. The default is three poll intervals (30 seconds). Override it
 with the `RWA_HEALTH_MAX_POLL_AGE_SECS` environment variable.
 
