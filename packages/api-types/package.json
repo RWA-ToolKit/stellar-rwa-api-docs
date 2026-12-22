@@ -1,0 +1,40 @@
+{
+  "name": "@rwa-toolkit/api-types",
+  "version": "0.1.0",
+  "description": "TypeScript types for the Stellar RWA API, generated from its OpenAPI spec.",
+  "license": "Apache-2.0",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts"
+    }
+  },
+  "files": [
+    "index.d.ts",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RWA-ToolKit/stellar-rwa-api-docs.git",
+    "directory": "packages/api-types"
+  },
+  "keywords": [
+    "stellar",
+    "soroban",
+    "rwa",
+    "openapi",
+    "types"
+  ],
+  "scripts": {
+    "generate": "openapi-typescript ../../docs/public/openapi-v1.yaml -o index.d.ts",
+    "check": "openapi-typescript ../../docs/public/openapi-v1.yaml --check -o index.d.ts"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.13.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

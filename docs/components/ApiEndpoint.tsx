@@ -1,4 +1,6 @@
 import { Children, isValidElement, type ReactNode } from "react";
+import { TryIt } from "./TryIt";
+import { tryItEnabled } from "@/lib/tryIt";
 
 type Method = "GET" | "POST" | "PUT" | "DELETE";
 
@@ -18,12 +20,17 @@ interface ApiEndpointProps {
    * response. Shown side by side on wide screens, stacked on narrow ones.
    */
   children?: ReactNode;
+  /**
+   * Show the interactive "Try it" panel (GET endpoints only). Defaults to on;
+   * `NEXT_PUBLIC_TRY_IT=off` hides it site-wide.
+   */
+  tryIt?: boolean;
 }
 
 const PANEL_LABELS = ["Request", "Response"];
 
 /** A method + path banner used to head an API reference section. */
-export function ApiEndpoint({ method = "GET", path, description, children }: ApiEndpointProps) {
+export function ApiEndpoint({ method = "GET", path, description, children, tryIt = true }: ApiEndpointProps) {
   const panels = Children.toArray(children).filter(isValidElement);
   return (
     <div
@@ -50,6 +57,7 @@ export function ApiEndpoint({ method = "GET", path, description, children }: Api
           ))}
         </div>
       )}
+      {tryIt && method === "GET" && tryItEnabled() && <TryIt path={path} />}
     </div>
   );
 }

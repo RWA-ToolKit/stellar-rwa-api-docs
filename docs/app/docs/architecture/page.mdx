@@ -26,6 +26,26 @@ with jittered exponential backoff between `RETRY_BASE_DELAY` (150ms) and
 cycle. If a full cycle still fails, the API keeps serving the last good
 snapshot rather than erroring.
 
+Retry timing on a transient RPC failure, from the smallest scope to the largest:
+
+- **Within a read:** a transient error (network, non-2xx, RPC-level, or `429`)
+  is retried immediately in place, not on the next tick. There are at most 4
+  attempts per read. Each retry waits a random delay between 0 and a cap that
+  doubles from 150ms (150ms, 300ms, 600ms), with the cap limited to 2s.
+- **Across a refresh cycle:** if a read still fails, the cycle fails, the
+  failure is logged, and the last good snapshot stays in place. The next cycle
+  starts after one poll interval (10s, or `RWA_POLL_INTERVAL_SECS` if set). There
+  is no exponential backoff between cycles, so repeated failures keep a steady
+  10s cadence.
+- **Rate limits:** when a cycle fails with a `429` or `503` that carries
+  `Retry-After`, the next cycle waits for that server-advised delay instead of
+  the poll interval.
+- **Non-transient errors** (decode, XDR, strkey) are not retried in place. The
+  cycle still waits one poll interval before trying again.
+
+The indexer never panics on any of these. The API keeps serving the last good
+snapshot until a later cycle succeeds, and `GET /stats` reports the staleness.
+
 ## Performance and SLO expectations
 
 These are the concrete numbers integrators can design around today:
@@ -36,7 +56,7 @@ These are the concrete numbers integrators can design around today:
 | Max data staleness (healthy indexer) | ~10s, bounded by poll interval | `api/src/indexer/mod.rs` |
 | Snapshot read latency | Sub-millisecond — an `Arc` clone of an in-memory structure, no I/O | `api/src/indexer/mod.rs` (`snapshot()`) |
 | HTTP response time (cache hit, `304`) | Single comparison, no snapshot clone | `api/src/routes/mod.rs` (`cache_headers`) |
-| HTTP response time (cache miss) | Dominated by JSON serialization of the snapshot, not RPC — typically single-digit milliseconds for the Testnet dataset sizes | `api/src/routes/stats.rs`, `routes/assets.rs` |
+| HTTP response time (cache miss) | Dominated by JSON serialization of the snapshot, not RPC — typically single-digit milliseconds for the testnet dataset sizes | `api/src/routes/stats.rs`, `routes/assets.rs` |
 | Per-IP rate limit | 5 req/s sustained, burst of 20 | `api/src/routes/mod.rs` (`RATE_LIMIT_PER_SECOND`, `RATE_LIMIT_BURST`) |
 | Cache freshness header | `Cache-Control: public, max-age=10` on all snapshot-backed endpoints | `api/src/routes/mod.rs` (`insert_cache_headers`) |
 | RPC read retries before failing a refresh | 4 attempts, 150ms–2s backoff | `api/src/indexer/mod.rs` (`MAX_READ_ATTEMPTS`, `RETRY_BASE_DELAY`, `RETRY_MAX_DELAY`) |

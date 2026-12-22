@@ -11,6 +11,21 @@ tokio) and holds no keys — it never signs or submits transactions.
 
 Base URL (local): `http://localhost:8080`
 
+## Versioning
+
+The API uses a path prefix to separate data from operational routes:
+
+- **Data routes are versioned.** Every snapshot-backed resource lives under
+  `/v1`, e.g. `/v1/stats`, `/v1/assets`, `/v1/assets/:id/holders`. Future
+  breaking changes would ship as `/v2` without disturbing existing clients.
+- **Operational routes are unversioned.** `/`, `/version`, `/health`,
+  `/health/live`, `/health/ready`, `/metrics` and `/poll-history` sit at the
+  root, because they describe the service itself rather than its data.
+
+The endpoint list below shows paths relative to the `/v1` prefix (`/stats` means
+`GET /v1/stats`). The `/health` and `/metrics` entries are the exception: they
+are called without a prefix.
+
 ## How indexing works
 
 A background task polls **Soroban RPC** every 10 seconds. On each tick it reads the
@@ -34,6 +49,12 @@ retries on the next tick. The API never panics on a transient failure.
 - **Amounts are raw base units.** Divide by `10 ** decimals` to get a display
   value. The asset's `decimals` is included on each asset.
 - **Cents.** `valuation_cents` is USD cents; `valuation_usd = valuation_cents / 100`.
+- **Example URLs.** Examples call `http://localhost:8080`, the address of a
+  locally running API, or read the base URL from `API_BASE_URL`. Where a hosted
+  deployment is meant, they use the placeholder `https://your-api-host.example`.
+  There is no public hosted API: replace the placeholder with your own host. Data
+  routes live under `/v1` (for example `/v1/assets/1/dividends`); `/`,
+  `/version`, `/health` and `/metrics` stay at the root.
 
 ## Endpoints
 
@@ -61,6 +82,23 @@ Errors return an appropriate HTTP status and a JSON body:
 | `404` | `not_found` | Unknown asset id |
 | `400` | — | Non-numeric `:id` path (rejected by the router) |
 
+## Testnet status
+
+Something failing against testnet? Check whether it is the network before your code.
+A scheduled CI job runs the API's integration tests against the live Soroban testnet
+RPC every day at 06:00 UTC:
+
+[![Testnet integration status](https://github.com/RWA-ToolKit/stellar-rwa-api-docs/actions/workflows/api.yml/badge.svg?event=schedule)](https://github.com/RWA-ToolKit/stellar-rwa-api-docs/actions/workflows/api.yml?query=event%3Aschedule)
+
+- **Passing:** the API's view calls against testnet worked on the latest run.
+- **Failing:** the latest scheduled run failed. Open [the scheduled runs](https://github.com/RWA-ToolKit/stellar-rwa-api-docs/actions/workflows/api.yml?query=event%3Aschedule); the
+  job summary says whether the failure is a one-off blip or persistent drift (an
+  earlier scheduled run also failed), and the run keeps the full log as an artifact.
+
+The badge reflects the scheduled job only, never pull requests, so a broken branch
+does not turn it red. It is a daily signal, not live uptime monitoring: an outage that
+starts after 06:00 UTC shows up in the next day's run.
+
 ## CORS
 
 All origins, methods and headers are allowed, so the docs site and the web app
@@ -83,6 +121,23 @@ can call the API directly from the browser.
 
 `total_holders` is the count of **distinct approved addresses** across all assets;
 `last_indexed_ledger` is the ledger the most recent successful refresh read from.
+
+On a fresh deployment, before any asset has been indexed, `/stats` still returns
+every field with zeroed values rather than `null` — `tvl_cents` is `"0"` and
+`tvl_usd` is `0.0`:
+
+```json
+{
+  "total_assets": 0,
+  "active_assets": 0,
+  "tvl_cents": "0",
+  "tvl_usd": 0.0,
+  "total_holders": 0,
+  "total_distributions": 0,
+  "last_indexed_ledger": 0,
+  "last_updated": "2026-07-09T08:43:12.101772791+00:00"
+}
+```
 
 ## FAQ
 

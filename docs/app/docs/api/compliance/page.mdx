@@ -33,22 +33,28 @@ Returns an aggregate view of an asset's KYC allowlist. It deliberately exposes
 **Example**
 
 ```bash
-curl http://localhost:8080/assets/1/compliance
+curl http://localhost:8080/v1/assets/1/compliance
 ```
 
 ```json
 {
-  "total_records": 1,
-  "approved": 1,
-  "suspended": 0,
+  "total_records": 5,
+  "approved": 3,
+  "suspended": 1,
   "rejected": 0,
-  "pending": 0,
-  "with_expiry": 0,
+  "pending": 1,
+  "with_expiry": 2,
   "jurisdictions": [
-    { "jurisdiction": "US", "count": 1 }
+    { "jurisdiction": "US", "count": 2 },
+    { "jurisdiction": "KE", "count": 2 },
+    { "jurisdiction": "DE", "count": 1 }
   ]
 }
 ```
+
+Each `jurisdictions` entry gives the ISO country code of KYC records and how many
+records in the allowlist carry that code. The counts across all entries sum to
+`total_records`.
 
 **Errors**
 
@@ -73,3 +79,11 @@ check, and the `jurisdictions` breakdown reads each record's `jurisdiction`
 field alongside `is_jurisdiction_blocked`. See the
 [Compliance contract reference](/docs/contracts/compliance) for the full set of
 functions and their semantics.
+
+## Performance
+
+Responses are served from the in-memory snapshot the indexer refreshes every 10 seconds (`RWA_POLL_INTERVAL_SECS`), so a request never waits on Soroban RPC. Expect sub-millisecond handler time; network latency to the service dominates.
+
+Summaries are precomputed during the poll, so the response is a lookup.
+
+**Cold start:** until the first poll finishes, the snapshot is empty. `GET /health/ready` returns 503 with `"reason": "no-snapshot-yet"` during that window, so gate traffic on it.

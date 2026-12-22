@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Sidebar } from "@/components/Sidebar";
 import { PrevNext } from "@/components/PrevNext";
 import { VersionBanner } from "@/components/VersionBanner";
+import { ApiStatusBanner } from "@/components/ApiStatusBanner";
+import { LastUpdated } from "@/components/LastUpdated";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 
 /**
  * Per-page Open Graph metadata for documentation pages.
@@ -44,8 +47,13 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
       <main id="main-content" tabIndex={-1} className="focus:outline-none min-w-0 flex-1 overflow-x-hidden py-10">
         <div className="mx-auto w-full max-w-3xl">
           <VersionBanner />
+          <ApiStatusBanner />
+          <Breadcrumbs />
         </div>
         <article className="prose mx-auto w-full max-w-3xl overflow-x-hidden">{children}</article>
+        <div className="mx-auto w-full max-w-3xl">
+          <LastUpdated />
+        </div>
         <div className="mx-auto w-full max-w-3xl">
           <PrevNext />
         </div>
