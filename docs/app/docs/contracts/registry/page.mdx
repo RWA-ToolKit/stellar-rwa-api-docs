@@ -123,3 +123,9 @@ const op = registry.call(
   should treat listing in the registry as *self-attestation*, and rely on the
   compliance contract for the actual holding restrictions.
 - **Deactivation is admin-only** and only affects TVL and listing, not the token.
+
+## Keeping this page accurate
+
+If you change a method, address, auth rule or error code on this page, follow the
+steps in [CONTRACT_VALIDATION.md](https://github.com/RWA-ToolKit/stellar-rwa-api-docs/blob/main/docs/CONTRACT_VALIDATION.md)
+and run `npm test` before opening a PR.
