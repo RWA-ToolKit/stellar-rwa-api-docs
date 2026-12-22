@@ -107,8 +107,26 @@ response to just the fields you need. Filtering and sorting still apply to the
 full record set before the projection is applied.
 
 ```bash
-curl "$API_BASE_URL/v1/assets?asset_type=real_estate&sort=valuation&order=asc&fields=id,symbol,valuation_usd"
+curl "$API_BASE_URL/v1/assets?asset_type=real_estate&sort=valuation&order=asc&fields=id,symbol,asset_type,active,valuation_usd"
 ```
+
+```json
+[
+  {
+    "id": 1,
+    "symbol": "MLOFT",
+    "asset_type": "real_estate",
+    "active": true,
+    "valuation_usd": 5000000.0
+  }
+]
+```
+
+The filter parameters use the same names and values as the asset fields they
+match: `?asset_type=real_estate` keeps items whose `asset_type` is
+`"real_estate"`, and `?active=true` keeps items whose `active` is `true`. The
+item shape is the asset object documented on [API · Assets](/docs/api/assets);
+every field name above appears there with the same type.
 
 An unknown field name returns `400` with a body of the form:
 

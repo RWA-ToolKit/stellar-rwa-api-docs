@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import { CopyIcon } from "./CopyButton";
 
 interface CodeBlockProps {
   children: ReactNode;
@@ -20,9 +21,12 @@ interface CodeBlockProps {
 export function CodeBlock({ children, title, language, code }: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
   const [failed, setFailed] = useState(false);
+  const preRef = useRef<HTMLPreElement>(null);
 
   async function copy() {
-    const text = code ?? (typeof children === "string" ? children : "");
+    // Children can be elements (highlighted or mixed markup), not just a
+    // string: fall back to the rendered text so the button always copies (#914).
+    const text = code ?? (typeof children === "string" ? children : preRef.current?.textContent ?? "");
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
@@ -54,12 +58,16 @@ export function CodeBlock({ children, title, language, code }: CodeBlockProps) {
           aria-label={copied ? `Copied ${label} to clipboard` : `Copy ${label} to clipboard`}
           className="text-xs font-medium text-base-300 transition-colors hover:text-brand-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
         >
-          <span aria-live="polite" aria-atomic="true">
-            {copied ? "Copied" : failed ? "Failed" : "Copy"}
+          <span className="inline-flex items-center gap-1">
+            <CopyIcon done={copied} />
+            <span aria-live="polite" aria-atomic="true">
+              {copied ? "Copied" : failed ? "Failed" : "Copy"}
+            </span>
           </span>
         </button>
       </div>
       <pre
+        ref={preRef}
         tabIndex={0}
         role="region"
         aria-label={`${label} code sample`}
