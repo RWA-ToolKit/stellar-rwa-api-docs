@@ -1,13 +1,16 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { Search } from "@/components/Search";
 
-const mockPush = jest.fn();
+// Was written for Jest (jest.fn / jest.mock), so the suite never ran under
+// Vitest; vi.hoisted keeps the mock available to the hoisted vi.mock factory.
+const { mockPush } = vi.hoisted(() => ({ mockPush: vi.fn() }));
 
-jest.mock("next/navigation", () => ({
+vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: mockPush }),
 }));
 
-jest.mock("@/lib/search", () => ({
+vi.mock("@/lib/search", () => ({
   search: (query: string) => {
     if (query.toLowerCase().includes("install")) {
       return [
@@ -17,6 +20,13 @@ jest.mock("@/lib/search", () => ({
     }
     if (query.toLowerCase().includes("api")) {
       return [{ title: "API Reference", section: "API", href: "/docs/api", excerpt: "API docs" }];
+    }
+    if (query.toLowerCase().includes("rate limit")) {
+      return [
+        { title: "Rate Limits & Caching", section: "API", href: "/docs/api/rate-limits", excerpt: "Every client gets a rate limit of 60 requests per minute." },
+        // Title-only match: no query-aware excerpt, so the indexed snippet is shown.
+        { title: "API Overview", section: "API", href: "/docs/api/overview", excerpt: "" },
+      ];
     }
     return [];
   },
@@ -68,11 +78,11 @@ describe("Search", () => {
 
     fireEvent.keyDown(input, { key: "ArrowDown" });
     expect(screen.getAllByRole("option")[0]).toHaveAttribute("aria-selected", "true");
-    expect(input).toHaveAttribute("aria-activedescendant", "search-result-0");
+    expect(input.getAttribute("aria-activedescendant")).toBe(options[0].id);
 
     fireEvent.keyDown(input, { key: "ArrowDown" });
     expect(screen.getAllByRole("option")[1]).toHaveAttribute("aria-selected", "true");
-    expect(input).toHaveAttribute("aria-activedescendant", "search-result-1");
+    expect(input.getAttribute("aria-activedescendant")).toBe(options[1].id);
   });
 
   it("wraps around when ArrowDown passes the last result", () => {
@@ -117,5 +127,37 @@ describe("Search", () => {
 
     fireEvent.keyDown(input, { key: "Enter" });
     expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it("shows a one-line snippet under each result with the query terms highlighted (#918)", () => {
+    render(<Search />);
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "rate limit" } });
+    const snippets = screen.getAllByTestId("search-snippet");
+    expect(snippets[0]).toHaveTextContent("Every client gets a rate limit of 60 requests per minute.");
+    const marks = [...snippets[0].querySelectorAll("mark")].map((m) => m.textContent);
+    expect(marks).toEqual(["rate", "limit"]);
+  });
+
+  it("falls back to the build-time snippet when the query only matched the title (#918)", () => {
+    render(<Search />);
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "rate limit" } });
+    const snippets = screen.getAllByTestId("search-snippet");
+    expect(snippets).toHaveLength(2);
+    expect(snippets[1].textContent?.length).toBeGreaterThan(20);
+  });
+
+  it("gives each instance unique listbox and option ids", () => {
+    render(
+      <>
+        <Search />
+        <Search />
+      </>,
+    );
+    const [a, b] = screen.getAllByRole("combobox");
+    fireEvent.change(a, { target: { value: "install" } });
+    fireEvent.change(b, { target: { value: "install" } });
+    const ids = screen.getAllByRole("option").map((o) => o.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(a.getAttribute("aria-controls")).not.toBe(b.getAttribute("aria-controls"));
   });
 });
