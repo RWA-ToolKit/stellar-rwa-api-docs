@@ -42,6 +42,14 @@ jobs:
         run: cargo build --release
       - name: Build with locked lockfile
         run: cargo build --locked
+      # Flags dependencies with published RustSec advisories (e.g. tower_governor,
+      # a smaller-maintainer crate) so they surface automatically, not at release time.
+      - name: Install cargo-audit
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+      - name: Audit dependencies
+        run: cargo audit
 
   registry-scaling-bench:
     # Informational only: runs the criterion registry-scaling benchmark so
