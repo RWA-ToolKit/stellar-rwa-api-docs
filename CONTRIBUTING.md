@@ -20,20 +20,26 @@ This repository contains two projects:
 Everything else — fixing typos, clarifying a guide, improving a code example,
 adding a new documentation page — is fair game in `docs/`.
 
-**License.** The "maintainer-only" vs. "open to contributions" split above is
-about *who can submit changes* to each directory, not about different license
-terms. Both `api/` and `docs/` — all code and content in this repository — are
-released under the single Apache-2.0 license in the root [`LICENSE`](LICENSE)
-file (matching `api/Cargo.toml`'s own `license = "Apache-2.0"` field). There is
-no separate license for the API.
+## Repository layout
+
+A quick map of where things live, for contributors new to this repo:
+
+| Path | What's there |
+|---|---|
+| `api/src/routes/` | Rust/Axum route handlers (maintainer-only, see scope above) |
+| `docs/app/docs/` | The actual MDX documentation pages, one folder per section (e.g. `getting-started/`, `api/`, `contracts/`) |
+| `docs/components/` | Shared React components used across pages (`ApiEndpoint`, `CalloutBox`, `Sidebar`, `VersionBanner`, etc.) and `nav.ts`/`nav-data.json` for the sidebar structure |
+| `docs/lib/` | Non-component TypeScript helpers (versioning, search index, etc.) |
+| `docs/__tests__/` | Vitest component and lib tests (see "Testing components" in [`CONTRIBUTING-DOCS.md`](./CONTRIBUTING-DOCS.md)) |
+| `docs/scripts/` | Build-time and CI scripts (MDX sample checking, heading hierarchy, link checking, API version fetching, search index generation) |
+| `scripts/` (repo root) | Cross-project scripts, e.g. `verify-doc-examples.mjs` |
 
 ## What makes a good docs contribution
 
 - **Accuracy first.** Code examples must be real and correct against the deployed
   contracts and the current API. Don't invent endpoints, fields, or functions.
 - **No placeholders.** No "TODO", no "coming soon", no lorem ipsum.
-- **Match the voice.** Concise, technical, and honest about limitations. See
-  [docs/STYLE_GUIDE.md](docs/STYLE_GUIDE.md) for the prose style rules.
+- **Match the voice.** Concise, technical, and honest about limitations.
 - **Use the components.** `CalloutBox`, `ApiEndpoint`, and fenced code blocks keep
   pages consistent. See existing pages for patterns.
 - **Update navigation.** If you add a page, add it to `docs/components/nav.ts`.
