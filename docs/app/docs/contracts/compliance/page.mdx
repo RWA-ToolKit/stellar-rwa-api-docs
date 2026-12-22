@@ -163,3 +163,9 @@ over this contract. Each endpoint maps to a contract function:
 | `GET /compliance/:address/allowed` | [`is_allowed`](#is-allowed) |
 | `POST /compliance/jurisdictions/block` | [`block_jurisdiction`](#block_jurisdiction--unblock_jurisdiction--is_jurisdiction_blocked) |
 | `POST /compliance/jurisdictions/unblock` | [`unblock_jurisdiction`](#block_jurisdiction--unblock_jurisdiction--is_jurisdiction_blocked) |
+
+## Keeping this page accurate
+
+If you change a method, address, auth rule or error code on this page, follow the
+steps in [CONTRACT_VALIDATION.md](https://github.com/RWA-ToolKit/stellar-rwa-api-docs/blob/main/docs/CONTRACT_VALIDATION.md)
+and run `npm test` before opening a PR.

@@ -96,3 +96,12 @@ Returns `404` with `{ "error": "not_found", … }` when the asset id is unknown.
 asset token's. Classic Stellar assets (SACs) use 7 decimals, so `100000000000`
 above is `10,000.0` units of the payment token.
 </CalloutBox>
+
+## Version history
+
+The indexer accepts dividend contracts reporting `VERSION` 1 through 3. The
+response schema above is the same for every supported version: the indexer does
+not change the fields it returns based on the contract version. Only v3's claim
+and cancel behavior is described in the [Dividend Contract](/docs/contracts/dividend)
+reference. For how v1 and v2 differed, see the contracts repository's changelog.
+

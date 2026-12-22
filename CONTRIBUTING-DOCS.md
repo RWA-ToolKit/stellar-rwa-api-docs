@@ -152,3 +152,15 @@ this under your PR's acceptance criteria, e.g.:
 
 - [ ] Old URL `/docs/<old-path>` redirects to `/docs/<new-path>` via
       `docs/redirects.json`, instead of 404ing
+
+## Planned tooling
+
+Requirements for docs tooling that is planned or only partly built live under
+[`.kiro/specs/`](./.kiro/specs/). Read them before changing the related scripts:
+
+- [Build-time link checker](./.kiro/specs/build-time-link-checker/requirements.md) —
+  fail the build on broken internal links. `docs/scripts/check-links.mjs` exists,
+  but no `npm` script or CI step runs it yet.
+- [MDX code block validator extension](./.kiro/specs/mdx-code-block-validator-extension/requirements.md) —
+  extend syntax checks to `json` and shell fences. Already covered by
+  `docs/scripts/check-mdx-code-samples.mjs`.

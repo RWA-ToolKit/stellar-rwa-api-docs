@@ -1,6 +1,31 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+/* Keep the v3 `darkMode: "class"` behaviour: `dark:` variants apply under `.dark`. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens (formerly tailwind.config.ts `theme.extend`). */
+@theme {
+  --color-base-50: #f6f8fb;
+  --color-base-100: #e5e7eb;
+  --color-base-200: #c7cbd4;
+  --color-base-300: #a5abba;
+  --color-base-600: #333a49;
+  --color-base-700: #232834;
+  --color-base-800: #171b24;
+  --color-base-850: #11141b;
+  --color-base-900: #0c0e13;
+  --color-base-950: #08090c;
+  --color-brand-300: #6ee7b7;
+  --color-brand-400: #34d399;
+  --color-brand-500: #10b981;
+  --color-brand-600: #059669;
+  --color-gold-300: #fcd34d;
+  --color-gold-400: #fbbf24;
+  --color-gold-500: #f59e0b;
+
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
 
 html {
   color-scheme: dark;
