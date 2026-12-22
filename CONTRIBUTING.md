@@ -20,6 +20,20 @@ This repository contains two projects:
 Everything else — fixing typos, clarifying a guide, improving a code example,
 adding a new documentation page — is fair game in `docs/`.
 
+## Repository layout
+
+A quick map of where things live, for contributors new to this repo:
+
+| Path | What's there |
+|---|---|
+| `api/src/routes/` | Rust/Axum route handlers (maintainer-only, see scope above) |
+| `docs/app/docs/` | The actual MDX documentation pages, one folder per section (e.g. `getting-started/`, `api/`, `contracts/`) |
+| `docs/components/` | Shared React components used across pages (`ApiEndpoint`, `CalloutBox`, `Sidebar`, `VersionBanner`, etc.) and `nav.ts`/`nav-data.json` for the sidebar structure |
+| `docs/lib/` | Non-component TypeScript helpers (versioning, search index, etc.) |
+| `docs/__tests__/` | Vitest component and lib tests (see "Testing components" in [`CONTRIBUTING-DOCS.md`](./CONTRIBUTING-DOCS.md)) |
+| `docs/scripts/` | Build-time and CI scripts (MDX sample checking, heading hierarchy, link checking, API version fetching, search index generation) |
+| `scripts/` (repo root) | Cross-project scripts, e.g. `verify-doc-examples.mjs` |
+
 ## What makes a good docs contribution
 
 - **Accuracy first.** Code examples must be real and correct against the deployed
@@ -123,6 +137,16 @@ cargo fmt             # Auto-format code (apply changes)
 
 Our CI runs these checks on every push (see `.github/workflows/`), so understanding
 these commands helps you see what the automated checks look for.
+
+**Formatting settings.** `api/rustfmt.toml` configures the rules `cargo fmt` enforces:
+
+- `edition = "2021"` — rustfmt parses and formats the code as Rust 2021.
+- `max_width = 100` — lines are wrapped at 100 columns. This matches rustfmt's
+  default, but it is set explicitly so it does not depend on the rustfmt version.
+
+No import-grouping or other custom rules are configured. If your editor's rustfmt
+output differs from `cargo fmt --check` in CI, check that it reads this file (run
+`cargo fmt` from inside `api/`) and that your rustfmt is up to date.
 
 ## Submitting a PR
 

@@ -17,6 +17,14 @@ To issue, transfer, or claim through the web app you need the
 [Freighter](https://freighter.app) extension; the app signs through it and never
 holds keys. See [Connecting Freighter](/docs/web-app#connecting-freighter).
 
+## Can I submit a transaction through this API?
+
+No. The API is read-only and never signs or submits transactions — it exposes no
+write endpoints. Clients must build, sign, and submit transactions themselves,
+either through the [Freighter](https://freighter.app) extension in the web app or
+with the Stellar CLI. See the [Integration Guide](/docs/integration) for how to
+submit transactions client-side.
+
 ## Why does the API hold no keys?
 
 Because it only reads. The indexer holds no keys and never signs or submits a
@@ -96,6 +104,8 @@ and [Rate Limits & Caching](/docs/api/rate-limits).
 
 The API polls Soroban RPC roughly every 10 seconds, so data lags the ledger by
 about that much, and it keeps serving the last snapshot if RPC is unreachable.
+If `/health` is returning `503`, see
+[Troubleshooting: stale snapshot](/docs/troubleshooting#503-from-health-stale-snapshot).
 For real-time state, read the contracts directly. See
 [Data freshness and caching](/docs/api/overview#data-freshness-and-caching) and
 [Reading contracts directly](/docs/integration#reading-contracts-directly).

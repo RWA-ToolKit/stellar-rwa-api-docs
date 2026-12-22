@@ -14,6 +14,12 @@ The v1 surface is described by an OpenAPI 3 document, served by the docs site at
 `/metrics` and every route under `/v1`, and can be fed to client generators or
 contract-testing tools.
 
+<DownloadLink href="/openapi-v1.yaml">Download OpenAPI spec (YAML)</DownloadLink>{" "}
+<DownloadLink href="/openapi.json">Download OpenAPI spec (JSON, legacy)</DownloadLink>
+
+The JSON file is the older unversioned spec described below. Use the YAML file for
+client generation and contract tests.
+
 The spec source lives at `docs/public/openapi-v1.yaml` and is linted in CI by the
 `OpenAPI` workflow on every change.
 
@@ -44,6 +50,43 @@ routes.
    this page.
 4. **Finally:** delete `openapi.json` and the remaining references to it in a release
    listed in the [API Changelog](/docs/changelog).
+
+## Versioned snapshots
+
+The files above always reflect `main`. Every tagged release also freezes a copy of
+both specs, so an integration pinned to an older release can read the spec that
+matches it:
+
+| File | Contents |
+|------|----------|
+| `/openapi/v<version>/openapi-v1.yaml` | The authoritative spec as of that release |
+| `/openapi/v<version>/openapi.json` | The legacy spec as of that release |
+| [`/openapi/index.json`](/openapi/index.json) | Every snapshot, newest first: `version`, `date`, `files` |
+
+A snapshot is never changed after its release. The same files are attached to the
+GitHub release for the tag as `openapi-v1-<version>.yaml` and `openapi-<version>.json`.
+Versions follow the API crate (`api/Cargo.toml`), the same number `GET /version`
+reports, so match the snapshot to what your API instance returns.
+
+## TypeScript types
+
+[`@rwa-toolkit/api-types`](https://www.npmjs.com/package/@rwa-toolkit/api-types)
+ships the types generated from `openapi-v1.yaml` with `openapi-typescript`, so you do
+not have to run the generator yourself:
+
+```bash
+npm install --save-dev @rwa-toolkit/api-types
+```
+
+```ts
+import type { components, paths } from "@rwa-toolkit/api-types";
+
+type ApiError = components["schemas"]["ErrorBody"];
+```
+
+The package is published from each release tag at the same version as the API, and
+CI fails any change to the spec that does not regenerate it. The source is
+[`packages/api-types`](https://github.com/RWA-ToolKit/stellar-rwa-api-docs/tree/main/packages/api-types).
 
 ## Error responses
 

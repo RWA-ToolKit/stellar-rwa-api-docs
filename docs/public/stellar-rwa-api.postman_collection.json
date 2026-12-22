@@ -1,57 +1,482 @@
 {
   "info": {
+    "_postman_id": "stellar-rwa-api",
     "name": "Stellar RWA API",
-    "_postman_id": "d6f1a9d0-6b2a-4e7a-9a2e-6c9a4b2f1c01",
-    "description": "Read-only REST API that indexes tokenized real-world asset activity on Stellar. See https://github.com/RWA-ToolKit/stellar-rwa-api-docs for full docs.",
+    "description": "Read-only REST API indexing tokenized real-world asset activity on Stellar. All data routes are nested under /v1.\n\nGenerated from openapi-v1.yaml (spec version 1.0.0). Do not edit by hand: run `node scripts/build-api-collections.mjs`.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
-  "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080", "type": "string" },
-    { "key": "assetId", "value": "1", "type": "string" }
-  ],
   "item": [
     {
-      "name": "Index",
-      "request": { "method": "GET", "url": "{{baseUrl}}/" }
-    },
-    {
-      "name": "Health",
-      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
-    },
-    {
-      "name": "Platform Stats",
-      "request": { "method": "GET", "url": "{{baseUrl}}/stats" }
-    },
-    {
-      "name": "List Assets",
-      "request": {
-        "method": "GET",
-        "url": {
-          "raw": "{{baseUrl}}/assets?asset_type=real_estate&active=true",
-          "host": ["{{baseUrl}}"],
-          "path": ["assets"],
-          "query": [
-            { "key": "asset_type", "value": "real_estate", "disabled": true },
-            { "key": "active", "value": "true", "disabled": true }
-          ]
+      "name": "Service",
+      "item": [
+        {
+          "name": "Self-describing API index",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": []
+            },
+            "description": "`GET /` (operationId `getIndex`)"
+          }
+        },
+        {
+          "name": "Crate version and release label",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/version",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "version"
+              ]
+            },
+            "description": "`GET /version` (operationId `getVersion`)"
+          }
+        },
+        {
+          "name": "Liveness probe",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "`GET /health` (operationId `getHealth`)"
+          }
+        },
+        {
+          "name": "Prometheus scrape endpoint",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/metrics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "metrics"
+              ]
+            },
+            "description": "`GET /metrics` (operationId `getMetrics`)"
+          }
         }
-      }
+      ]
     },
     {
-      "name": "Get Asset by Id",
-      "request": { "method": "GET", "url": "{{baseUrl}}/assets/{{assetId}}" }
+      "name": "Stats",
+      "item": [
+        {
+          "name": "Platform-wide statistics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stats"
+              ]
+            },
+            "description": "`GET /v1/stats` (operationId `getStats`)"
+          }
+        }
+      ]
     },
     {
-      "name": "Get Asset Holders",
-      "request": { "method": "GET", "url": "{{baseUrl}}/assets/{{assetId}}/holders" }
+      "name": "Events",
+      "item": [
+        {
+          "name": "List indexed events",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "events"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Maximum number of events to return (default 50, max 200).",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Returns the most recent contract events captured by the indexer, ordered newest-first. The indexer polls Soroban RPC getEvents every 10 seconds and retains up to 200 events in a bounded in-memory buffer. A failed RPC cycle carries the previous event list forward unchanged.\n\n\n`GET /v1/events` (operationId `listEvents`)"
+          }
+        }
+      ]
     },
     {
-      "name": "Get Asset Compliance Summary",
-      "request": { "method": "GET", "url": "{{baseUrl}}/assets/{{assetId}}/compliance" }
+      "name": "Assets",
+      "item": [
+        {
+          "name": "List assets",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/assets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "assets"
+              ]
+            },
+            "description": "`GET /v1/assets` (operationId `listAssets`)"
+          }
+        },
+        {
+          "name": "Asset detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/assets/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "assets",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "`GET /v1/assets/{id}` (operationId `getAsset`)"
+          }
+        },
+        {
+          "name": "Holders of an asset",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/assets/:id/holders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "assets",
+                ":id",
+                "holders"
+              ],
+              "query": [
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "description": "Number of holders to skip (default 0).",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Maximum number of holders to return (default 50). Values above 100 are capped at 100.",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "`GET /v1/assets/{id}/holders` (operationId `listAssetHolders`)"
+          }
+        },
+        {
+          "name": "Compliance summary for an asset",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/assets/:id/compliance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "assets",
+                ":id",
+                "compliance"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "`GET /v1/assets/{id}/compliance` (operationId `getAssetCompliance`)"
+          }
+        },
+        {
+          "name": "Distributions for an asset",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/assets/:id/dividends",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "assets",
+                ":id",
+                "dividends"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "`GET /v1/assets/{id}/dividends` (operationId `listAssetDividends`)"
+          }
+        },
+        {
+          "name": "A single distribution",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/assets/:id/distributions/:did",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "assets",
+                ":id",
+                "distributions",
+                ":did"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                },
+                {
+                  "key": "did",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "`GET /v1/assets/{id}/distributions/{did}` (operationId `getDistribution`)"
+          }
+        }
+      ]
     },
     {
-      "name": "Get Asset Dividends",
-      "request": { "method": "GET", "url": "{{baseUrl}}/assets/{{assetId}}/dividends" }
+      "name": "Holders",
+      "item": [
+        {
+          "name": "Holdings for an address",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/holders/:address",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "holders",
+                ":address"
+              ],
+              "variable": [
+                {
+                  "key": "address",
+                  "value": "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "`GET /v1/holders/{address}` (operationId `getHolder`)"
+          }
+        },
+        {
+          "name": "Compliance status of a holder",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/holders/:address/compliance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "holders",
+                ":address",
+                "compliance"
+              ],
+              "variable": [
+                {
+                  "key": "address",
+                  "value": "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "`GET /v1/holders/{address}/compliance` (operationId `getHolderCompliance`)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Compliance",
+      "item": [
+        {
+          "name": "Compliance lookup for an address",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/compliance/:address",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "compliance",
+                ":address"
+              ],
+              "variable": [
+                {
+                  "key": "address",
+                  "value": "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "`GET /v1/compliance/{address}` (operationId `getComplianceForAddress`)"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
     }
   ]
 }

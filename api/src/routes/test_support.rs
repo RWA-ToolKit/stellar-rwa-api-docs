@@ -49,6 +49,14 @@ pub(crate) fn asset(id: u64) -> Asset {
     }
 }
 
+pub(crate) fn holder(id: u64, balance: i128) -> crate::models::Holder {
+    crate::models::Holder {
+        address: format!("G{id}"),
+        balance: balance.to_string(),
+        share_percent: 0.0,
+    }
+}
+
 pub(crate) fn distribution(id: u64, created_at_ledger: u32) -> Distribution {
     Distribution {
         id,

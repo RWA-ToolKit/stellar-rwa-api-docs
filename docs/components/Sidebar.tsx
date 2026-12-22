@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useId } from "react";
 import { NAV } from "./nav";
-import { DocSearch } from "./DocSearch";
+import { Search } from "./Search";
 
 /**
  * Left-hand documentation navigation with active-page highlighting.
@@ -23,7 +23,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <nav className="space-y-7 text-sm" aria-label="Documentation">
-      <DocSearch />
+      <Search />
       {NAV.map((section, sectionIndex) => {
         const headingId = `${idPrefix}-section-${sectionIndex}`;
         return (
@@ -49,7 +49,14 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                           : "text-base-200/70 hover:bg-white/5 hover:text-base-100"
                       }`}
                     >
-                      {item.title}
+                      <span className="flex items-center gap-2">
+                        <span>{item.title}</span>
+                        {item.badge ? (
+                          <span className="rounded-full border border-base-300/40 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-base-300/80">
+                            {item.badge}
+                          </span>
+                        ) : null}
+                      </span>
                     </Link>
                   </li>
                 );

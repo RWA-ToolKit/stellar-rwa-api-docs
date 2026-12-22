@@ -75,7 +75,8 @@ compliance-gated. See [Asset Token](/docs/contracts/asset-token).
 Listing is self-attestation, not a compliance control.
 
 **Allowlist** — The set of addresses the compliance contract has a KYC record for. Only addresses
-that pass `is_allowed` may hold or receive the asset.
+that pass `is_allowed` may hold or receive the asset. See
+[Compliance Guide](/docs/compliance-guide#allowlist-and-kyc-records).
 
 **KYC record** — The compliance contract's per-address entry: status, jurisdiction, `verified_at`
 and `expires_at`.
@@ -87,11 +88,19 @@ and `expires_at`.
 Issuers can block a whole jurisdiction at once. See the
 [Compliance Guide](/docs/compliance-guide#jurisdiction-restrictions).
 
+**Jurisdiction code** — The two-letter ISO 3166-1 alpha-2 value (for example `US` or `KE`) that
+identifies the country recorded on a KYC record and matched against the issuer's blocked list.
+See [Jurisdiction restrictions](/docs/compliance-guide#jurisdiction-restrictions).
+
 **Transfer gate** — The check the asset token runs on every transfer and mint: `is_allowed` must
 be true for the sender and the recipient.
 
 **Expiry (`expires_at`)** — The ledger at which a KYC approval lapses. `0` means it never lapses.
 See [KYC expiry semantics](/docs/compliance-guide#kyc-expiry-and-suspension).
+
+**KYC expiry window** — The span of ledgers between a KYC record's `verified_at` and its
+`expires_at`, during which the approval is valid and `is_allowed` can return true. See
+[KYC expiry semantics](/docs/compliance-guide#kyc-expiry-and-suspension).
 
 **Valuation** — The issuer-reported value of the underlying asset, stored in the registry in USD
 cents. It is not a market price.

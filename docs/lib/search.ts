@@ -22,6 +22,87 @@ const PAGES = FLAT_NAV;
 const DOCUMENTS: SearchDocument[] = searchIndexData as SearchDocument[];
 
 /**
+ * Typo tolerance (#926). A query term that appears nowhere in the corpus is
+ * replaced by the corpus words within a small edit distance of it, so
+ * "complaince" finds "compliance". Terms that already match exactly are left
+ * alone, which keeps exact searches as precise as before.
+ */
+const MIN_FUZZY_LENGTH = 4;
+const MAX_CORRECTIONS = 5;
+
+/** One edit for 4–7 characters, two from 8; shorter terms must match exactly. */
+export function maxTypoDistance(term: string): number {
+  if (term.length < MIN_FUZZY_LENGTH) return 0;
+  return term.length >= 8 ? 2 : 1;
+}
+
+/**
+ * Optimal string alignment distance (Levenshtein plus adjacent transposition),
+ * giving up early once it exceeds `max`. Returns max + 1 when it is further.
+ */
+export function editDistance(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prevPrev: number[] = [];
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    let rowMin = i;
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let value = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        value = Math.min(value, prevPrev[j - 2] + 1);
+      }
+      row.push(value);
+      if (value < rowMin) rowMin = value;
+    }
+    if (rowMin > max) return max + 1;
+    prevPrev = prev;
+    prev = row;
+  }
+  return prev[b.length];
+}
+
+let vocabulary: string[] | null = null;
+let corpus: string | null = null;
+
+function searchableText(doc: SearchDocument): string {
+  return `${doc.title} ${doc.pageTitle} ${doc.description || ""} ${doc.content}`.toLowerCase();
+}
+
+function getCorpus(): string {
+  corpus ??= DOCUMENTS.map(searchableText).join("\n");
+  return corpus;
+}
+
+function getVocabulary(): string[] {
+  if (!vocabulary) {
+    const words = new Set<string>();
+    for (const word of getCorpus().split(/[^a-z0-9_]+/)) {
+      if (word.length >= MIN_FUZZY_LENGTH - 1) words.add(word);
+    }
+    vocabulary = [...words];
+  }
+  return vocabulary;
+}
+
+/**
+ * Corpus words closest to `term`, nearest first, or [] when the term already
+ * occurs somewhere or is too short to correct safely.
+ */
+export function corrections(term: string): string[] {
+  const max = maxTypoDistance(term);
+  if (max === 0 || getCorpus().includes(term)) return [];
+  const found: { word: string; distance: number }[] = [];
+  for (const word of getVocabulary()) {
+    const distance = editDistance(term, word, max);
+    if (distance <= max) found.push({ word, distance });
+  }
+  found.sort((x, y) => x.distance - y.distance || x.word.localeCompare(y.word));
+  return found.slice(0, MAX_CORRECTIONS).map((f) => f.word);
+}
+
+/**
  * Extracts a contextual snippet around matching query terms in content,
  * trimmed cleanly at word boundaries with ellipsis.
  */
@@ -87,6 +168,15 @@ export function search(query: string): SearchResult[] {
 
   if (terms.length === 0) return [];
 
+  // Each term matches itself, or failing that its typo corrections (#926).
+  const termAlternatives = terms.map((term) => {
+    const fixes = corrections(term);
+    return fixes.length > 0
+      ? { words: fixes, fuzzy: true }
+      : { words: [term], fuzzy: false };
+  });
+  const snippetTerms = termAlternatives.flatMap((alt) => alt.words);
+
   const scoredResults: { doc: SearchDocument; score: number }[] = [];
 
   for (const doc of DOCUMENTS) {
@@ -114,19 +204,29 @@ export function search(query: string): SearchResult[] {
     }
 
     // Check individual terms
-    for (const term of terms) {
+    for (const { words, fuzzy } of termAlternatives) {
       let termMatched = false;
+      // A corrected term scores half as much as an exact one.
+      const weight = fuzzy ? 0.5 : 1;
+      const term =
+        words.find(
+          (w) =>
+            titleLower.includes(w) ||
+            pageTitleLower.includes(w) ||
+            descLower.includes(w) ||
+            contentLower.includes(w),
+        ) ?? words[0];
 
       if (titleLower.includes(term)) {
-        score += 30;
+        score += 30 * weight;
         termMatched = true;
       }
       if (pageTitleLower.includes(term)) {
-        score += 20;
+        score += 20 * weight;
         termMatched = true;
       }
       if (descLower.includes(term)) {
-        score += 15;
+        score += 15 * weight;
         termMatched = true;
       }
 
@@ -139,7 +239,7 @@ export function search(query: string): SearchResult[] {
           count++;
           pos += term.length;
         }
-        score += count * 6;
+        score += count * 6 * weight;
       }
 
       if (termMatched) {
@@ -175,7 +275,10 @@ export function search(query: string): SearchResult[] {
     if (count >= 2) continue;
     pageCounts.set(doc.pageTitle, count + 1);
 
-    const excerpt = extractSnippet(doc.content, terms, rawQuery) || doc.description || "";
+    const excerpt =
+      extractSnippet(doc.content, snippetTerms, rawQuery) ||
+      doc.description ||
+      "";
 
     finalResults.push({
       title: doc.title,

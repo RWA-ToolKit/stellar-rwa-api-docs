@@ -253,7 +253,7 @@ pub(crate) fn router_with_rate_limit(state: AppState, per_second: u64, burst: u3
 
     // Asset detail — single-asset read.
     let asset_detail_routes = Router::new()
-        .route("/assets/:id", get(assets::detail))
+        .route("/assets/{id}", get(assets::detail))
         .layer(TimeoutLayer::new(route_timeout(
             "RWA_ASSET_DETAIL_TIMEOUT_SECS",
             ASSET_DETAIL_TIMEOUT_SECS,
@@ -261,17 +261,17 @@ pub(crate) fn router_with_rate_limit(state: AppState, per_second: u64, burst: u3
 
     // Aggregate endpoints — fan out over many addresses, legitimately slower.
     let aggregate_routes = Router::new()
-        .route("/assets/:id/holders", get(holders::list))
-        .route("/assets/:id/compliance", get(compliance::summary))
-        .route("/assets/:id/dividends", get(dividends::list))
-        .route("/assets/:id/distributions/:did", get(dividends::get_one))
-        .route("/holders/:address", get(holders::by_address))
+        .route("/assets/{id}/holders", get(holders::list))
+        .route("/assets/{id}/compliance", get(compliance::summary))
+        .route("/assets/{id}/dividends", get(dividends::list))
+        .route("/assets/{id}/distributions/{did}", get(dividends::get_one))
+        .route("/holders/{address}", get(holders::by_address))
         .route(
-            "/holders/:address/compliance",
+            "/holders/{address}/compliance",
             get(holders::by_address_compliance),
         )
-        .route("/holders/:address/position", get(holder_position::get))
-        .route("/compliance/:address", get(compliance::for_address))
+        .route("/holders/{address}/position", get(holder_position::get))
+        .route("/compliance/{address}", get(compliance::for_address))
         .layer(TimeoutLayer::new(route_timeout(
             "RWA_AGGREGATE_TIMEOUT_SECS",
             AGGREGATE_TIMEOUT_SECS,
