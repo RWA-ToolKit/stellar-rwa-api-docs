@@ -16,6 +16,13 @@ Closes #
 - [ ] `lastReviewed` is set/bumped on every `page.mdx` I verified or corrected
 - [ ] `docs/lib/search-index.json` is regenerated and committed (if I added/renamed/removed a page)
 
+## Process checks
+
+- [ ] Added a user-facing entry under `## [Unreleased]` in [CHANGELOG.md](../CHANGELOG.md) (skip if this PR is internal only)
+- [ ] If I changed a contract method, I updated `docs/lib/contracts.ts` and its `.mdx` page together, and `npm test` passes (see [CONTRACT_VALIDATION.md](../docs/CONTRACT_VALIDATION.md))
+- [ ] If I added or refreshed a worked contract example, I ran it against the current Testnet deployment and noted that in the example (see [CONTRACT_VALIDATION.md](../docs/CONTRACT_VALIDATION.md))
+- [ ] If I changed a JSON response example under `docs/app`, I ran `node scripts/verify-doc-examples.mjs` from the repo root with `API_BASE_URL` set (see [DOC_EXAMPLES_VERIFICATION.md](../docs/DOC_EXAMPLES_VERIFICATION.md))
+
 See [CONTRIBUTING.md](../CONTRIBUTING.md) for the full contributor checks.
 
 ## Style guide compliance (docs/ changes only)
