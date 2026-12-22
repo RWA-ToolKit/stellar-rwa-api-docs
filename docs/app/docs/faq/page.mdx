@@ -17,6 +17,14 @@ To issue, transfer, or claim through the web app you need the
 [Freighter](https://freighter.app) extension; the app signs through it and never
 holds keys. See [Connecting Freighter](/docs/web-app#connecting-freighter).
 
+## Can I submit a transaction through this API?
+
+No. The API is read-only and never signs or submits transactions — it exposes no
+write endpoints. Clients must build, sign, and submit transactions themselves,
+either through the [Freighter](https://freighter.app) extension in the web app or
+with the Stellar CLI. See the [Integration Guide](/docs/integration) for how to
+submit transactions client-side.
+
 ## Why does the API hold no keys?
 
 Because it only reads. The indexer holds no keys and never signs or submits a

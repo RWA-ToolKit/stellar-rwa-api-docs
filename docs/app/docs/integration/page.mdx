@@ -344,3 +344,51 @@ export async function isAllowedOnChain(address: string): Promise<boolean> {
 The API check is a fast pre-flight; the on-chain simulation is the authoritative
 source of truth. Use both when correctness matters.
 </CalloutBox>
+
+## Handling degraded/versioning errors
+
+A `503` (or otherwise degraded) response from the API can mean the indexer is
+temporarily unavailable, but it can also signal an **ABI version mismatch** — the
+API is running against a contract ABI version your client was not built for. See
+[API versioning](/docs/api/versioning) for the versioning contract and how
+mismatches are reported.
+
+When you receive a `503` or a degraded response, retry with a **bounded**
+exponential backoff plus jitter, and surface a clear error to the user once the
+retries are exhausted:
+
+```ts
+const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080";
+
+export async function fetchWithBackoff<T>(
+  path: string,
+  { maxRetries = 4, baseDelayMs = 250 } = {},
+): Promise<T> {
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const res = await fetch(`${API}${path}`, { cache: "no-store" });
+
+    if (res.status !== 503 && res.ok) return res.json() as Promise<T>;
+
+    // 503 may indicate an ABI version mismatch — see /docs/api/versioning.
+    if (attempt === maxRetries) {
+      throw new Error(
+        res.status === 503
+          ? "Service unavailable (possibly an ABI version mismatch). Please try again later."
+          : `API ${res.status}`,
+      );
+    }
+
+    const backoff = baseDelayMs * 2 ** attempt;
+    const jitter = Math.random() * baseDelayMs;
+    await new Promise((r) => setTimeout(r, backoff + jitter));
+  }
+  throw new Error("Unreachable");
+}
+```
+
+<CalloutBox variant="tip">
+Keep retries bounded and add jitter so clients do not stampede the API during an
+outage. If `503` responses persist, check the
+[API versioning guide](/docs/api/versioning) — you may need to regenerate your
+client types or upgrade the SDK.
+</CalloutBox>
