@@ -38,17 +38,23 @@ curl http://localhost:8080/v1/assets/1/compliance
 
 ```json
 {
-  "total_records": 1,
-  "approved": 1,
-  "suspended": 0,
+  "total_records": 5,
+  "approved": 3,
+  "suspended": 1,
   "rejected": 0,
-  "pending": 0,
-  "with_expiry": 0,
+  "pending": 1,
+  "with_expiry": 2,
   "jurisdictions": [
-    { "jurisdiction": "US", "count": 1 }
+    { "jurisdiction": "US", "count": 2 },
+    { "jurisdiction": "KE", "count": 2 },
+    { "jurisdiction": "DE", "count": 1 }
   ]
 }
 ```
+
+Each `jurisdictions` entry gives the ISO country code of KYC records and how many
+records in the allowlist carry that code. The counts across all entries sum to
+`total_records`.
 
 **Errors**
 
