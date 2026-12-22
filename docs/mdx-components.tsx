@@ -3,12 +3,11 @@ import Link from "next/link";
 import { CalloutBox } from "@/components/CalloutBox";
 import { BreakingChangeCallout } from "@/components/BreakingChangeCallout";
 import { CodeBlock } from "@/components/CodeBlock";
-import { CopyablePre } from "@/components/CopyablePre";
+import { CopyContractId } from "@/components/CopyContractId";
 import { ApiEndpoint } from "@/components/ApiEndpoint";
 import { ErrorCodeTable } from "@/components/ErrorCodeTable";
 import { createHeading } from "@/components/HeadingAnchor";
 import { LastReviewed } from "@/components/DocHeader";
-import { DownloadLink } from "@/components/DownloadLink";
 
 const h2 = createHeading(2);
 const h3 = createHeading(3);
@@ -38,8 +37,17 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
         </a>
       );
     },
-    // Fenced code blocks get a copy button (#914).
-    pre: ({ children, ...props }) => <CopyablePre {...props}>{children}</CopyablePre>,
+    pre: ({ children, ...props }) => (
+      <pre
+        tabIndex={0}
+        role="region"
+        aria-label="Code sample"
+        className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
+        {...props}
+      >
+        {children}
+      </pre>
+    ),
     table: ({ children, ...props }) => (
       <div
         tabIndex={0}
@@ -58,10 +66,10 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     CalloutBox,
     BreakingChangeCallout,
     CodeBlock,
+    CopyContractId,
     ApiEndpoint,
     ErrorCodeTable,
     LastReviewed,
-    DownloadLink,
     ...components,
   };
 }
