@@ -72,10 +72,19 @@ From a clean `main` checkout:
    design. Group related bullets, edit `**(BREAKING)**` markers, and pull in
    PR numbers from the GitHub UI as needed.
 
+   Before tagging, confirm the `## [Unreleased]` section is finalized: every
+   entry it holds has been carried into the new `## [v<X>.<Y>.<Z>]` section,
+   and no unreleased bullets are left behind for the next cycle.
+
 4. **Freeze the OpenAPI spec** for this version (#924):
    ```sh
    node docs/scripts/snapshot-openapi.mjs     # reads the version from api/Cargo.toml
    ```
+   Before snapshotting, verify that `docs/public/openapi-v1.yaml` and
+   `docs/public/openapi.json` are in sync: both must describe the same API
+   (same paths, operations and `info.version`). The snapshot copies both files
+   verbatim, so any drift between them is frozen into the release.
+
    This copies `docs/public/openapi-v1.yaml` and `openapi.json` to
    `docs/public/openapi/v<X>.<Y>.<Z>/` and adds the release to
    `docs/public/openapi/index.json`. It refuses to overwrite an existing
