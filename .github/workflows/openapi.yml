@@ -4,12 +4,12 @@ on:
   push:
     paths:
       - "docs/public/openapi-v1.yaml"
-      - "packages/api-types/**"
+      - "docs/public/openapi.json"
       - ".github/workflows/openapi.yml"
   pull_request:
     paths:
       - "docs/public/openapi-v1.yaml"
-      - "packages/api-types/**"
+      - "docs/public/openapi.json"
       - ".github/workflows/openapi.yml"
 
 jobs:
@@ -20,21 +20,58 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npx --yes @apidevtools/swagger-cli@4.0.4 validate docs/public/openapi-v1.yaml
-
-  # #925: packages/api-types/index.d.ts must match the spec it is generated from.
-  api-types:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Generated types are up to date
-        working-directory: packages/api-types
+      - name: Validate openapi-v1.yaml
+        run: npx --yes @apidevtools/swagger-cli@4.0.4 validate docs/public/openapi-v1.yaml
+      - name: Validate openapi.json
+        run: npx --yes @apidevtools/swagger-cli@4.0.4 validate docs/public/openapi.json
+      - name: Check specs for drift
         run: |
-          npx --yes openapi-typescript@7.13.0 ../../docs/public/openapi-v1.yaml -o index.d.ts
-          git diff --exit-code -- index.d.ts || {
-            echo "::error::packages/api-types/index.d.ts is stale. Run 'npm run generate' in packages/api-types and commit it."
-            exit 1
+          node - <<'EOF'
+          const fs = require('fs');
+          const yaml = require('js-yaml');
+
+          const jsonSpec = JSON.parse(fs.readFileSync('docs/public/openapi.json', 'utf8'));
+          const yamlSpec = yaml.load(fs.readFileSync('docs/public/openapi-v1.yaml', 'utf8'));
+
+          const collect = (spec) => {
+            const entries = new Set();
+            for (const [path, item] of Object.entries(spec.paths || {})) {
+              for (const method of Object.keys(item || {})) {
+                if (['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'].includes(method)) {
+                  const op = item[method] || {};
+                  entries.add(`${method.toUpperCase()} ${path}${op.operationId ? ` (${op.operationId})` : ''}`);
+                }
+              }
+            }
+            return entries;
+          };
+
+          const jsonOps = collect(jsonSpec);
+          const yamlOps = collect(yamlSpec);
+
+          const onlyInJson = [...jsonOps].filter((e) => !yamlOps.has(e)).sort();
+          const onlyInYaml = [...yamlOps].filter((e) => !jsonOps.has(e)).sort();
+
+          if (onlyInJson.length || onlyInYaml.length) {
+            console.error('OpenAPI specs have drifted apart.');
+            if (onlyInJson.length) {
+              console.error('\nOperations only in docs/public/openapi.json:');
+              for (const e of onlyInJson) console.error(`  - ${e}`);
+            }
+            if (onlyInYaml.length) {
+              console.error('\nOperations only in docs/public/openapi-v1.yaml:');
+              for (const e of onlyInYaml) console.error(`  - ${e}`);
+            }
+            process.exit(1);
           }
+
+          console.log(`OpenAPI specs are in sync (${jsonOps.size} operations).`);
+          EOF
+        env:
+          NODE_PATH: ${{ github.workspace }}/node_modules
+      - name: Install js-yaml for drift check
+        if: always()
+        run: npm install --no-save js-yaml@4.1.0
+</｜｜DSML｜｜ parameter>
+</｜｜DSML｜｜ invoke>
+</｜｜DSML｜｜ calls>

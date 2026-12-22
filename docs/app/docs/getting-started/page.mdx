@@ -8,25 +8,30 @@ export const metadata = {
 # Getting Started
 
 The **Stellar RWA Toolkit** is an end-to-end system for tokenizing real-world
-assets (RWAs) — real estate, invoices, commodities — on Stellar using
-[Soroban](/docs/glossary#soroban) smart contracts, with **compliance enforced
-on-chain**.
+assets (RWAs) — real estate, invoices, commodities — on Stellar using Soroban
+smart contracts, with **compliance enforced on-chain**.
 
 It has three parts, each in its own repository:
 
-- **Contracts** — four [Soroban](/docs/glossary#soroban) contracts: `asset-token`, `compliance`, `registry`, `dividend`.
+- **Contracts** — four Soroban contracts: `asset-token`, `compliance`, `registry`, `dividend`.
 - **API** — a Rust/Axum service that indexes all tokenized-asset activity and serves it over REST.
 - **Web app** — a Next.js front-end for issuers and investors.
 
-New to some of the vocabulary? Terms like *ledger*, *TTL*, *footprint*, *ScVal*,
-*SAC* and *passphrase* are defined in the [Glossary](/docs/glossary).
+## Requirements
+
+Before you clone and run anything, make sure your toolchain meets these minimums:
+
+- **Rust** — stable toolchain matching the `rust-toolchain` file used in CI
+  (the API and contracts are pinned to Rust edition 2021).
+- **Node.js** — version 20 or later (used by the web app and this docs site;
+  CI runs on Node 20).
 
 ## What "tokenizing a real-world asset" means
 
 A real-world asset — say a $5,000,000 Manhattan loft — is represented on-chain as
 a fungible token. Each token is a fractional claim on the underlying asset. Unlike
 an ordinary token, an RWA token is **compliance-gated**: only addresses that have
-passed [KYC](/docs/glossary#kyc) and sit on an allowlist may hold or receive it.
+passed KYC and sit on an allowlist may hold or receive it.
 
 The gate is not a policy sitting in a database — it is enforced by the contract
 itself. On every transfer, the asset-token contract makes a cross-contract call
@@ -42,7 +47,7 @@ asset. See the [Compliance Guide](/docs/compliance-guide).
 
 ## How the pieces fit together
 
-```text
+```
                          ┌───────────────┐
    issuer / investor ──▶ │  Web app      │ ──▶ Freighter ──▶ Soroban contracts
                          └───────────────┘                       │
@@ -54,21 +59,19 @@ asset. See the [Compliance Guide](/docs/compliance-guide).
 
 - The **web app** signs and submits transactions through the user's wallet.
 - The **API** only reads: it indexes on-chain state every 10 seconds and never
-  holds a key or signs anything. It polls Soroban RPC, the node interface that
-  exposes contract state and events.
+  holds a key or signs anything.
 
 For a deeper walkthrough of the indexer, the data flow and the contracts, see
-[Architecture](/docs/architecture). For how [ledgers](/docs/glossary#ledger)
-map to time, which the indexer's 10-second polling depends on, see
+[Architecture](/docs/architecture). For how ledgers map to time, which the
+indexer's 10-second polling depends on, see
 [Time and ledgers](/docs/time-and-ledgers).
 
 ## Prerequisites
 
 - [Freighter](https://freighter.app) browser extension (for the web app)
-- Node.js 18+ (web app and docs)
-- Rust 1.75+ (API and contracts)
+- Node.js 20+ (web app and docs) — see [Requirements](#requirements)
+- Rust stable, matching the CI `rust-toolchain` (API and contracts) — see [Requirements](#requirements)
 - The [Stellar CLI](https://developers.stellar.org/docs/tools/cli) (to deploy contracts)
-- A funded Testnet account (see [Network guide](#network-guide) below)
 
 ## Quickstart
 
@@ -95,10 +98,6 @@ check and the error format. Client code in several languages is in
 [Client examples](/docs/client-examples). If the API does not start or returns
 nothing, see [Troubleshooting](/docs/troubleshooting).
 
-The exact requests above are exercised by the integration test
-`api/tests/getting_started_examples.rs`; run it with `cargo test --test
-getting_started_examples` from `api/` to confirm they still work.
-
 Run the docs site:
 
 ```bash
@@ -109,11 +108,9 @@ npm run dev               # http://localhost:3000
 
 ## Network guide
 
-Everything is deployed on **Testnet**. The network
-[passphrase](/docs/glossary#passphrase) — the string that identifies which
-Stellar network a signed transaction is valid for — is:
+Everything is deployed on **Testnet**. The network passphrase is:
 
-```text
+```
 Test SDF Network ; September 2015
 ```
 
@@ -134,22 +131,14 @@ Keep both lists in sync when redeploying.
 
 | Contract    | Contract ID |
 |-------------|-------------|
-| compliance  | <CopyContractId id="CBUERYDM7DXTZLLKDBRJKUBPFJ7M4OSUN4T7XKUARU345RLXNAIQD2IU" label="compliance" /> |
-| asset-token | <CopyContractId id="CBMCWLSQSWUTLUJFCNBHNBSXMUM3XU7NAQ5TSNERW4HA4ZZBYHLG4ECZ" label="asset-token" /> |
-| registry    | <CopyContractId id="CBX5SMLTXX6JP4HA5GQIO2V6QM7WCUGL2GZ6D4U773HMRI6RXISKPUR3" label="registry" /> |
-| dividend    | <CopyContractId id="CAR4XY3CEBQWFOL27JEWFW34KXSIZA7RFKDQMEIV7ZU723RWY37I2SYX" label="dividend" /> |
+| compliance  | `CBUERYDM7DXTZLLKDBRJKUBPFJ7M4OSUN4T7XKUARU345RLXNAIQD2IU` |
+| asset-token | `CBMCWLSQSWUTLUJFCNBHNBSXMUM3XU7NAQ5TSNERW4HA4ZZBYHLG4ECZ` |
+| registry    | `CBX5SMLTXX6JP4HA5GQIO2V6QM7WCUGL2GZ6D4U773HMRI6RXISKPUR3` |
+| dividend    | `CAR4XY3CEBQWFOL27JEWFW34KXSIZA7RFKDQMEIV7ZU723RWY37I2SYX` |
 
 The admin / issuer account for the sample deployment is
 `GAIQGTOBTTLLDJ4SWGGESM7UWJ2DI4K3ZNHUSHPDKJL2IE5FKY3BSRAA`, and the sample asset
 is **Manhattan Loft** (`MLOFT`), a `real_estate` asset valued at $5,000,000.
-
-When you inspect contract storage or call the contracts directly you will meet
-three more terms: a **ledger entry TTL** (how many ledgers a stored entry stays
-alive before it must be extended), a **footprint** (the set of ledger entries a
-transaction reads and writes, declared up front), and an **ScVal** (Soroban's
-typed value encoding used for contract arguments and return values). A **SAC**
-(Stellar Asset Contract) is the built-in contract that wraps a classic Stellar
-asset. All four are defined in the [Glossary](/docs/glossary).
 
 ## Related reading
 
@@ -163,7 +152,7 @@ asset. All four are defined in the [Glossary](/docs/glossary).
 - [Security considerations](/docs/security-considerations) — trust assumptions
   and how to report a vulnerability.
 - [Glossary](/docs/glossary), [FAQ](/docs/faq) and
-  [Quick reference](/docs/quick-reference) — terms (ledger, TTL, footprint,
-  ScVal, SAC, passphrase, Soroban), common questions and a one-page cheat sheet.
+  [Quick reference](/docs/quick-reference) — terms, common questions and a
+  one-page cheat sheet.
 
 Continue to the [Compliance Guide](/docs/compliance-guide) first.
