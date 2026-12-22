@@ -21,7 +21,7 @@ Returns an array of asset objects.
 | `active` | boolean | Keep assets whose `active` field equals this value (`true` or `false`) |
 
 ```bash
-curl "http://localhost:8080/assets?asset_type=real_estate&active=true"
+curl "http://localhost:8080/v1/assets?asset_type=real_estate&active=true"
 ```
 
 **Response schema** (per asset):
@@ -51,7 +51,7 @@ curl "http://localhost:8080/assets?asset_type=real_estate&active=true"
 **Example**
 
 ```bash
-curl http://localhost:8080/assets
+curl http://localhost:8080/v1/assets
 ```
 
 ```json
@@ -93,7 +93,7 @@ curl http://localhost:8080/assets
 **Example**
 
 ```bash
-curl http://localhost:8080/assets/1
+curl http://localhost:8080/v1/assets/1
 ```
 
 Returns a single asset object with the schema above.
@@ -134,7 +134,7 @@ use serde_json::Value;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let resp = reqwest::get("http://localhost:8080/assets/1").await?;
+    let resp = reqwest::get("http://localhost:8080/v1/assets/1").await?;
     if !resp.status().is_success() {
         let err: Value = resp.json().await?;
         let code = err["error"].as_str().unwrap_or("error");
