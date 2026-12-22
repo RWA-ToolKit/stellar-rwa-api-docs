@@ -43,6 +43,20 @@ jobs:
       - name: Build with locked lockfile
         run: cargo build --locked
 
+  dependency-audit:
+    # Scans Cargo.lock against the RustSec advisory database. The API parses
+    # untrusted Soroban RPC responses (stellar-xdr, serde_json), so known-vulnerable
+    # dependencies should fail the build rather than ship silently.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: taiki-e/install-action@cargo-audit
+      - name: Audit dependencies
+        run: cargo audit
+
   testnet-integration:
     # Opt-in only: never runs on push/PR, only on the daily schedule or a
     # manual dispatch. Hits the real Soroban testnet RPC, so it's expected
