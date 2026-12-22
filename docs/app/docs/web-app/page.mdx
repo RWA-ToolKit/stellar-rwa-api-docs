@@ -28,6 +28,65 @@ While disconnected you can still browse assets read-only and switch networks wit
 the network selector. Once connected, the app locks to your wallet's network.
 </CalloutBox>
 
+## Handling wallet disconnect and session expiry
+
+A wallet session can end at any time — the user disconnects from the header menu,
+locks or removes the Freighter extension, switches accounts, or simply rejects a
+signature request. Treat every such event as a lost session rather than an error
+to retry silently.
+
+Recommended behaviour:
+
+1. **Detect it.** Before any read or write, ask Freighter for the current address
+   (e.g. `getAddress()`); if it returns nothing, or the user rejects a signature
+   request, the session is gone.
+2. **Clear cached state.** Remove the cached address from app state and from
+   `localStorage` so a stale address is never used for reads, writes, or display.
+3. **Re-prompt to connect.** Show a non-blocking prompt (or the **Connect Wallet**
+   button) and let the user reconnect through Freighter. Do not auto-retry the
+   failed action — let the user confirm it again once reconnected.
+4. **Guard in-flight work.** Wrap contract reads and writes so they fail gracefully
+   when the session is missing, showing a "reconnect to continue" message instead
+   of rendering stale balances or compliance status.
+
+```ts
+import { getAddress, signTransaction } from "@stellar/freighter-api";
+
+const STORAGE_KEY = "app.wallet.address";
+
+export async function requireSession(): Promise<string | null> {
+  const { address, error } = await getAddress();
+  if (error || !address) {
+    localStorage.removeItem(STORAGE_KEY);
+    return null; // caller should prompt the user to reconnect
+  }
+  localStorage.setItem(STORAGE_KEY, address);
+  return address;
+}
+
+export async function signWithSession(xdr: string) {
+  const address = await requireSession();
+  if (!address) throw new SessionExpiredError("Reconnect your wallet to continue.");
+
+  const { signedTxXdr, error } = await signTransaction(xdr, { network: "TESTNET" });
+  if (error) {
+    // A rejected signature usually means the user disconnected or switched accounts.
+    localStorage.removeItem(STORAGE_KEY);
+    throw new SessionExpiredError("Wallet session ended. Please reconnect.");
+  }
+  return signedTxXdr;
+}
+```
+
+<CalloutBox variant="warning">
+Never keep using an address that Freighter no longer reports. Clear it from state
+and storage first, then prompt the user to reconnect — otherwise the UI can show
+balances or compliance status for an account the user is no longer signed in to.
+</CalloutBox>
+
+See the [Freighter documentation](https://docs.freighter.app) for the current
+wallet API and connection events.
+
 ## Tokenizing an asset (issuer)
 
 Open **Tokenize an Asset** and complete the multi-step form:

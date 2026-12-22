@@ -48,11 +48,15 @@ The error message format is:
 {contract} ABI version {actual} is not in supported range {min}..={max}
 ```
 
-The `/health` endpoint will reflect `degraded` state once the last successful
-poll is older than the stall threshold, which defaults to three poll intervals
-(30 seconds at the default 10-second poll interval). Override it with the
-`RWA_HEALTH_MAX_POLL_AGE_SECS` environment variable. See
-[Health & Indexer Lag](/docs/api/health#threshold) for details. The last successfully
+In this template, `{contract}` is the **contract ID** (the same value as the
+`contract=` field in the structured log example above), not the human-readable
+label. The label is carried separately in the `label=` field and is
+informational only; it is not part of the error message. The remaining
+placeholders map directly to the log fields: `{actual}` to `actual`,
+`{min}` to `supported_min`, and `{max}` to `supported_max`.
+
+The `/health` endpoint will reflect `degraded` state once the number of
+consecutive failures reaches the stale-data threshold. The last successfully
 indexed snapshot continues to be served until a compatible version is deployed
 or the indexer is upgraded.
 
