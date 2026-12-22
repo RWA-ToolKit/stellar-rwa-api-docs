@@ -9,6 +9,37 @@ This guide describes how we write and structure documentation across the repo.
 - Keep terminology consistent with the API reference (e.g. `jurisdiction`, `contract`, `status`).
 - Use fenced code blocks with an explicit language tag.
 - Use sentence case for headings: capitalize only the first word plus proper nouns and acronyms (e.g. `## Rate limits`, `## HTTP caching with ETags`, `## Request IDs`). Do not use Title Case.
+- Do not prefix top-level `#` headings with an emoji or icon. Every current `page.mdx` uses a plain text H1; keep it that way so pages read consistently as more are added.
+
+## Callouts vs. blockquotes
+
+Use `<CalloutBox>` (`docs/components/CalloutBox.tsx`), not a plain `>` Markdown
+blockquote, for any note, tip, warning, or compliance-relevant emphasis:
+
+```mdx
+<CalloutBox variant="warning" title="Expiry is enforced on read, not on a timer">
+  Explain the warning here.
+</CalloutBox>
+```
+
+`variant` is one of `note` (default), `tip`, `warning`, `danger`, or `compliance`;
+`title` is optional. A plain `>` blockquote is reserved for genuinely quoting an
+external source (e.g. another document or a person), not for emphasizing your
+own prose — that always belongs in a `<CalloutBox>` instead.
+
+## FAQ vs Troubleshooting
+
+The FAQ and the Troubleshooting page have different jobs, and each topic has one owner.
+
+- **FAQ** (`/docs/faq`) answers conceptual "why" and "what is" questions. Each entry is a question-style heading (e.g. `## Why does the API hold no keys?`) with a short answer and a link to the full explanation.
+- **Troubleshooting** (`/docs/troubleshooting`) answers symptom-based "how do I fix" questions. Each entry is headed by the symptom as the reader sees it (an error message, status code, or header), followed by causes and fixes.
+
+Rules:
+
+1. **Pick one owner per topic.** Put the full content on the owning page. The other page gets a short answer and a link to it, not a copy.
+2. **Classify by the reader's question.** "Why does X work this way?" belongs in the FAQ. "X happened, what do I do?" belongs in Troubleshooting.
+3. **Cross-link where both pages legitimately touch a topic.** Link from the FAQ entry to the troubleshooting section, and from the troubleshooting section back to the FAQ entry for background.
+4. **Do not duplicate steps, commands, or field lists** across the two pages. Link to the single copy instead.
 
 ## Worked examples
 
