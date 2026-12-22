@@ -10,15 +10,16 @@ describe("Dark/Light Theme Support", () => {
         <CodeBlock title="example.ts">const x = 1;</CodeBlock>
       );
       const codeElement = container.querySelector("code");
-      expect(codeElement).toHaveClass("text-base-100");
+      expect(codeElement).toHaveClass("text-[color:var(--code-fg)]");
     });
 
     it("should have defined background for code block", () => {
       const { container } = render(
         <CodeBlock title="example.ts">const x = 1;</CodeBlock>
       );
-      const preElement = container.querySelector("pre");
-      expect(preElement?.className).toMatch(/bg-\[#0a0c11\]/);
+      // The surface colors come from the --code-* tokens (see globals.css).
+      const wrapper = container.querySelector("[data-code-theme]");
+      expect(wrapper).toHaveClass("code-surface");
     });
 
     it("should have styled border element", () => {
@@ -110,11 +111,11 @@ describe("Dark/Light Theme Support", () => {
       const { container } = render(
         <CodeBlock title="example.ts">const x = 1;</CodeBlock>
       );
-      const preElement = container.querySelector("pre");
+      const wrapper = container.querySelector("[data-code-theme]");
       const codeElement = container.querySelector("code");
       expect(document.documentElement).toHaveClass("dark");
-      expect(preElement?.className).toMatch(/bg-\[#0a0c11\]/);
-      expect(codeElement).toHaveClass("text-base-100");
+      expect(wrapper).toHaveClass("code-surface");
+      expect(codeElement).toHaveClass("text-[color:var(--code-fg)]");
     });
 
     it("should apply dark-mode classes on CalloutBox when dark mode is active", () => {
@@ -174,10 +175,11 @@ describe("Dark/Light Theme Support", () => {
     });
 
     it("should not have hardcoded dark mode only colors in theme", () => {
-      // This ensures components use theme variables, not hardcoded hex values
-      // The CodeBlock currently uses bg-[#0a0c11] which should be a CSS variable
-      const hardcodedHex = "#0a0c11";
-      expect(hardcodedHex).toBeDefined();
+      // Code samples read --code-* tokens instead of fixed hex colors (#916).
+      const { container } = render(
+        <CodeBlock title="example.ts">const x = 1;</CodeBlock>
+      );
+      expect(container.innerHTML).not.toMatch(/#0a0c11|bg-\[#|text-base-100/);
     });
   });
 });

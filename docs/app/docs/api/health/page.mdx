@@ -29,6 +29,26 @@ The indexer is reported unhealthy when the last successful poll is older than
 `max_age_seconds`. The default is three poll intervals (30 seconds). Override it
 with the `RWA_HEALTH_MAX_POLL_AGE_SECS` environment variable.
 
+## Degraded state
+
+`status` is `degraded` (with HTTP `503`) whenever either check below fails;
+otherwise it is `ok` (HTTP `200`). Both use the `max_age_seconds` threshold.
+
+| Trigger | What you see |
+| --- | --- |
+| No successful poll yet (just after startup) | `last_poll_at`, `last_poll_age_seconds` and `snapshot_age_seconds` are `null` |
+| The last successful poll is older than `max_age_seconds` | `last_poll_age_seconds` > `max_age_seconds`, usually with `consecutive_failures` > 0 |
+| The served snapshot is older than `max_age_seconds` | `snapshot_age_seconds` > `max_age_seconds` |
+
+Failed polls do not flip the status on their own: a single failure raises
+`consecutive_failures` (and adds the staleness headers below), and the status
+becomes `degraded` once polls have kept failing long enough for the last success
+to pass the threshold. Common causes are a Soroban RPC outage and a contract ABI
+version outside the supported range, which makes every refresh fail; see
+[Versioning: what happens on a version mismatch](/docs/api/versioning#what-happens-on-a-version-mismatch).
+
+The status returns to `ok` on the first successful poll.
+
 ## Staleness during an RPC outage
 
 The indexer counts consecutive failed polls and reports the count as
@@ -50,9 +70,16 @@ body. Any other error from this route (for example a `500` from an internal
 failure) uses the shared error shape documented in
 [Errors](/docs/api/errors).
 
+## Performance
+
+`/health` reads two timestamps and does no I/O, so it is cheap enough for frequent probes. Use `/health/live` for liveness and `/health/ready` for readiness.
+
+It returns 503 with `"status": "degraded"` while the snapshot is older than the stall threshold, including before the first poll.
+
 ## What to read next
 
 - [API Overview](/docs/api/overview) — full endpoint list and the health endpoint's role.
+- [Versioning](/docs/api/versioning) — ABI version checks, a common reason for the `degraded` state.
 - [Rate Limits & Caching](/docs/api/rate-limits) — ETag headers and caching for data endpoints.
 - [Architecture Overview](/docs/architecture) — how the 10-second polling model affects freshness.
 - [Indexer Metrics](/docs/metrics) — Prometheus metrics for alerting on indexer health.

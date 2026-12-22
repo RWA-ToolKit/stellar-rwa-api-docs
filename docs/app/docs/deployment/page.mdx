@@ -79,6 +79,25 @@ During rollout, wait for `/health` and a recent poll timestamp in metrics before
 removing the previous instance. Keep graceful shutdown enabled so an in-flight
 poll can finish without publishing a partial snapshot.
 
+## Graceful shutdown and SIGTERM
+
+On `SIGTERM` (or `SIGINT`), the API stops accepting new connections and gives
+in-flight HTTP requests up to `RWA_SHUTDOWN_TIMEOUT_SECS` seconds to finish. The
+default is **30 seconds**. The indexer's poll loop stops starting new refresh
+cycles as soon as the signal is received, and the process then waits up to the
+same timeout for the indexer task to return. Connections still open when the
+HTTP timeout expires are dropped.
+
+Because the two waits run one after the other, the worst-case time from SIGTERM
+to exit is about **2 × `RWA_SHUTDOWN_TIMEOUT_SECS`** (60 seconds by default). Set
+the orchestrator's kill grace period above that, with some margin:
+
+- Kubernetes: `terminationGracePeriodSeconds: 90` (the Kubernetes default of 30
+  is shorter than the worst case, so the process can be `SIGKILL`ed mid-drain).
+- Docker Compose: `stop_grace_period: 90s` (Docker's default is 10 seconds).
+
+If you raise `RWA_SHUTDOWN_TIMEOUT_SECS`, raise the grace period to match.
+
 ## Self-host the documentation site
 
 From the repository root, build the docs image with its public URL, then start
@@ -92,15 +111,15 @@ docker run --rm -p 3000:3000 stellar-rwa-docs
 Pass other public settings from `docs/.env.example` with additional
 `--build-arg` flags. Rebuild the image when these values change.
 
-## Deployed Contract Versions
+## Deployed contract versions
 
 This matrix maps each docs release (by its `CHANGELOG.md` heading) to the
-Testnet contract addresses it documents and the contract build they came from.
+testnet contract addresses it documents and the contract build they came from.
 Addresses match `docs/lib/contracts.ts` and the README. Git tags and contract
 versions are only listed where they are recorded in this repository; otherwise
 the cell says so.
 
-| Docs release (CHANGELOG) | Contract | Testnet address | Contract git tag / build |
+| Docs release (CHANGELOG) | Contract | testnet address | Contract git tag / build |
 |---|---|---|---|
 | `[0.1.0]` — 2026-07-09 (also `[Unreleased]`) | registry | `CBX5SMLTXX6JP4HA5GQIO2V6QM7WCUGL2GZ6D4U773HMRI6RXISKPUR3` | not tagged yet (build unrecorded) |
 | `[0.1.0]` — 2026-07-09 (also `[Unreleased]`) | compliance | `CBUERYDM7DXTZLLKDBRJKUBPFJ7M4OSUN4T7XKUARU345RLXNAIQD2IU` | not tagged yet (build unrecorded) |

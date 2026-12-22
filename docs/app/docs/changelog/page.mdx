@@ -18,6 +18,10 @@ repository-wide history lives in
 The running service reports its version from `GET /version`, which reads the
 `version` in `api/Cargo.toml`. The current version is **0.1.0**.
 
+To follow changes without polling this page, subscribe to the Atom feed at
+[`/changelog.xml`](/changelog.xml) in any feed reader. Each version below is one
+feed entry, and the feed is built from this page, so the two always match.
+
 ## Unreleased
 
 Merged to `main` after 0.1.0 and not yet tagged. These ship in the next release.
@@ -58,6 +62,11 @@ Initial release.
   `/assets/:id`, `/assets/:id/holders`, `/assets/:id/compliance`,
   `/assets/:id/dividends`, and `/health`.
 - Compliance summaries are non-PII: counts and a jurisdiction breakdown only.
+
+Notes from earlier internal batches, including the former root-level
+`BATCH_90_API_ENHANCEMENTS.md`, are archived under
+[Historical notes in `CHANGELOG.md`](https://github.com/RWA-ToolKit/stellar-rwa-api-docs/blob/main/CHANGELOG.md#historical-notes).
+Everything they describe shipped in 0.1.0.
 
 ## Entry format
 

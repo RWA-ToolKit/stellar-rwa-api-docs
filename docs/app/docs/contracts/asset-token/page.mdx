@@ -223,3 +223,9 @@ const op = token.call(
   there is no floating point. Reject `amount <= 0` (the contract does).
 - **Pause is a kill-switch:** while paused, no value can move. This is intentional
   for incident response and regulatory holds.
+
+## Keeping this page accurate
+
+If you change a method, address, auth rule or error code on this page, follow the
+steps in [CONTRACT_VALIDATION.md](https://github.com/RWA-ToolKit/stellar-rwa-api-docs/blob/main/docs/CONTRACT_VALIDATION.md)
+and run `npm test` before opening a PR.

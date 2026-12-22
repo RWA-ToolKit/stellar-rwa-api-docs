@@ -48,8 +48,10 @@ The error message format is:
 {contract} ABI version {actual} is not in supported range {min}..={max}
 ```
 
-The `/health` endpoint will reflect `degraded` state once the number of
-consecutive failures reaches the stale-data threshold. The last successfully
+The `/health` endpoint reports the
+[`degraded` state](/docs/api/health#degraded-state) once the last successful
+poll is older than the stale-data threshold (`max_age_seconds`, 30 seconds by
+default), because every refresh fails while the mismatch lasts. The last successfully
 indexed snapshot continues to be served until a compatible version is deployed
 or the indexer is upgraded.
 
