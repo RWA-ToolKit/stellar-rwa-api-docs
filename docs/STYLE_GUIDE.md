@@ -8,13 +8,24 @@ This guide describes how we write and structure documentation across the repo.
 - Prefer concrete, runnable examples over abstract descriptions.
 - Keep terminology consistent with the API reference (e.g. `jurisdiction`, `contract`, `status`).
 - Use fenced code blocks with an explicit language tag.
+- Use sentence case for headings: capitalize only the first word plus proper nouns and acronyms (e.g. `## Rate limits`, `## HTTP caching with ETags`, `## Request IDs`). Do not use Title Case.
+- Do not prefix top-level `#` headings with an emoji or icon. Every current `page.mdx` uses a plain text H1; keep it that way so pages read consistently as more are added.
 
-## Headings
+## Callouts vs. blockquotes
 
-- Use sentence case for all headings (H2 and H3): capitalize only the first word plus proper nouns and acronyms. Examples: `## Rate limits`, `## HTTP caching with ETags`, `## Request IDs`, `## Connecting Freighter`.
-- Do not use Title Case (`## Rate Limits` is wrong).
-- Page titles (the H1 and the `title` frontmatter) are the one place where the existing title-case names are kept, e.g. "Rate Limits & Caching".
-- PR reviewers check this under "Style guide compliance" in `.github/PULL_REQUEST_TEMPLATE.md`.
+Use `<CalloutBox>` (`docs/components/CalloutBox.tsx`), not a plain `>` Markdown
+blockquote, for any note, tip, warning, or compliance-relevant emphasis:
+
+```mdx
+<CalloutBox variant="warning" title="Expiry is enforced on read, not on a timer">
+  Explain the warning here.
+</CalloutBox>
+```
+
+`variant` is one of `note` (default), `tip`, `warning`, `danger`, or `compliance`;
+`title` is optional. A plain `>` blockquote is reserved for genuinely quoting an
+external source (e.g. another document or a person), not for emphasizing your
+own prose — that always belongs in a `<CalloutBox>` instead.
 
 ## Worked examples
 

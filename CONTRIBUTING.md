@@ -20,6 +20,13 @@ This repository contains two projects:
 Everything else — fixing typos, clarifying a guide, improving a code example,
 adding a new documentation page — is fair game in `docs/`.
 
+**License.** The "maintainer-only" vs. "open to contributions" split above is
+about *who can submit changes* to each directory, not about different license
+terms. Both `api/` and `docs/` — all code and content in this repository — are
+released under the single Apache-2.0 license in the root [`LICENSE`](LICENSE)
+file (matching `api/Cargo.toml`'s own `license = "Apache-2.0"` field). There is
+no separate license for the API.
+
 ## What makes a good docs contribution
 
 - **Accuracy first.** Code examples must be real and correct against the deployed
