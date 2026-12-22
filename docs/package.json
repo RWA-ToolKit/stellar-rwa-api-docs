@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@mdx-js/react": "^3.1.0",
-    "next": "14.2.5",
+    "next": "16.5.3",
     "react": "^19",
     "react-dom": "^18"
   },
@@ -28,12 +28,12 @@
     "@vitejs/plugin-react": "^6.3.1",
     "axe-core": "^4.10.0",
     "jsdom": "^31.3.0",
-    "@types/node": "^20",
+    "@types/node": "^26",
     "@types/react": "^19",
     "@types/react-dom": "^18",
     "@vitest/coverage-v8": "^2.1.8",
     "openapi-typescript": "^7.4.4",
-    "typescript": "^5",
+    "typescript": "^7",
     "vitest": "^5.1.1"
   }
 }
