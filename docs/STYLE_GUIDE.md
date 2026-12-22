@@ -27,6 +27,38 @@ blockquote, for any note, tip, warning, or compliance-relevant emphasis:
 external source (e.g. another document or a person), not for emphasizing your
 own prose — that always belongs in a `<CalloutBox>` instead.
 
+### Choosing a variant
+
+Pick the variant by what happens to the reader if they ignore the content, not by
+how cautionary the topic sounds. Readers scan for `warning` and `danger`, so
+reserve them for content that needs attention.
+
+| Variant | Use when | Ignoring it means | Example |
+| --- | --- | --- | --- |
+| `note` (default) | Background or context that does not change what the reader should do | Nothing breaks; the reader may just miss context | "The `/v1` prefix is required on every route" |
+| `tip` | Optional advice that improves results, saves time, or avoids avoidable cost | The request still works, but is slower, noisier, or less efficient | Polling every 10–15 seconds; verifying a result on Testnet |
+| `warning` | Following the default path can cause a failure, a blocked request, a stalled service, or a wrong result without an obvious error | The integration breaks or silently misbehaves until the reader acts | A contract `VERSION` outside the indexer's supported range; a Testnet-only deployment |
+| `danger` (renders as "Important") | Irreversible or security-critical harm: loss of funds or data, exposed secrets, or an unsafe production setup | Serious, hard-to-undo harm | Exposing an API key in client-side code |
+| `compliance` | Legal, regulatory, or eligibility-relevant content, whether or not the reader acts on it | Regulatory or legal exposure; the reader must understand the rule | How the allowlist gates an offering |
+
+Rules:
+
+1. **Tip vs. warning is about consequences, not topic.** Rate-limit backoff is a
+   `tip` when ignoring it only means slower polling, but a `warning` when ignoring
+   it means requests are rejected or the client is blocked. If the page says
+   "back off after a `429`" and the reader's failure is an error response, use
+   `warning`.
+2. **Use `warning` for version and compatibility mismatches.** A change that makes
+   a deployed component stop working with another (contract version vs. indexer,
+   API version vs. client) is a `warning`, not a `tip`.
+3. **Use `danger` sparingly.** Reserve it for harm that cannot be undone. Most
+   cautions belong in `warning`.
+4. **Use `compliance` for compliance-relevant content, not for all caution.** A
+   technical caution with no legal or regulatory angle is a `note`, `tip`, or
+   `warning`.
+5. **Do not stack variants on one point.** Give each statement one callout. If a
+   topic has both a tip and a warning, split them into two callouts.
+
 ## FAQ vs Troubleshooting
 
 The FAQ and the Troubleshooting page have different jobs, and each topic has one owner.
