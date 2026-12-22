@@ -34,6 +34,12 @@ retries on the next tick. The API never panics on a transient failure.
 - **Amounts are raw base units.** Divide by `10 ** decimals` to get a display
   value. The asset's `decimals` is included on each asset.
 - **Cents.** `valuation_cents` is USD cents; `valuation_usd = valuation_cents / 100`.
+- **Example URLs.** Examples call `http://localhost:8080`, the address of a
+  locally running API, or read the base URL from `API_BASE_URL`. Where a hosted
+  deployment is meant, they use the placeholder `https://your-api-host.example`.
+  There is no public hosted API: replace the placeholder with your own host. Data
+  routes live under `/v1` (for example `/v1/assets/1/dividends`); `/`,
+  `/version`, `/health` and `/metrics` stay at the root.
 
 ## Endpoints
 
@@ -60,6 +66,23 @@ Errors return an appropriate HTTP status and a JSON body:
 |--------|---------|------|
 | `404` | `not_found` | Unknown asset id |
 | `400` | — | Non-numeric `:id` path (rejected by the router) |
+
+## Testnet status
+
+Something failing against testnet? Check whether it is the network before your code.
+A scheduled CI job runs the API's integration tests against the live Soroban testnet
+RPC every day at 06:00 UTC:
+
+[![Testnet integration status](https://github.com/RWA-ToolKit/stellar-rwa-api-docs/actions/workflows/api.yml/badge.svg?event=schedule)](https://github.com/RWA-ToolKit/stellar-rwa-api-docs/actions/workflows/api.yml?query=event%3Aschedule)
+
+- **Passing:** the API's view calls against testnet worked on the latest run.
+- **Failing:** the latest scheduled run failed. Open [the scheduled runs](https://github.com/RWA-ToolKit/stellar-rwa-api-docs/actions/workflows/api.yml?query=event%3Aschedule); the
+  job summary says whether the failure is a one-off blip or persistent drift (an
+  earlier scheduled run also failed), and the run keeps the full log as an artifact.
+
+The badge reflects the scheduled job only, never pull requests, so a broken branch
+does not turn it red. It is a daily signal, not live uptime monitoring: an outage that
+starts after 06:00 UTC shows up in the next day's run.
 
 ## CORS
 

@@ -2,11 +2,18 @@
 
 import { useState, type ReactNode } from "react";
 
+/**
+ * Language label used when a caller omits `language`. Matches the `text`
+ * fence tag that `scripts/check-mdx-code-samples.mjs` requires on plain output,
+ * so unlabeled samples are shown as plain text rather than mis-labeled.
+ */
+export const DEFAULT_CODE_LANGUAGE = "text";
+
 interface CodeBlockProps {
   children: ReactNode;
   /** Optional filename / language label shown in the header bar. */
   title?: string;
-  /** Language label shown in the header bar. */
+  /** Language label shown in the header bar. Defaults to `DEFAULT_CODE_LANGUAGE`. */
   language?: string;
   /** Raw text to copy; falls back to the rendered children when omitted. */
   code?: string;
@@ -17,7 +24,12 @@ interface CodeBlockProps {
  * plain `pre`/`code` mapping is used; this component is for callouts where a
  * header and copy affordance add value.
  */
-export function CodeBlock({ children, title, language, code }: CodeBlockProps) {
+export function CodeBlock({
+  children,
+  title,
+  language = DEFAULT_CODE_LANGUAGE,
+  code,
+}: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -42,11 +54,9 @@ export function CodeBlock({ children, title, language, code }: CodeBlockProps) {
       <div className="flex items-center justify-between border-b border-white/5 px-4 py-2">
         <span className="flex items-center gap-2">
           <span className="font-mono text-xs text-base-300">{title ?? "code"}</span>
-          {language ? (
-            <span className="rounded border border-white/10 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wide text-base-300">
-              {language}
-            </span>
-          ) : null}
+          <span className="rounded border border-white/10 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wide text-base-300">
+            {language}
+          </span>
         </span>
         <button
           type="button"
